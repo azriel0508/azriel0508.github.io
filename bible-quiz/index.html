@@ -39,6 +39,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 .opt b{flex:0 0 28px;height:28px;border-radius:8px;background:var(--sel);display:grid;place-items:center;font-family:var(--head)}
 .opt.sel{border-color:var(--acc);background:var(--sel)}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.enum{display:flex;gap:10px;align-items:center}.enum .n{flex:0 0 28px;font-weight:600;color:var(--mute)}
 .opt.dim{opacity:.55}
 .verdict{font:800 1.5rem var(--head)}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -184,17 +185,10 @@ function makeDb(){
   });
 }
 const QS=[
-["Which list gives the 5 names of the Holy Land?","Canaan, Promise Land, Land of Israel, Judea, Palestine",["Canaan, Promise Land, Land of Israel, Samaria, Galilee","Egypt, Promise Land, Land of Israel, Judea, Palestine","Canaan, Mesopotamia, Land of Israel, Judea, Palestine"],"The five names are Canaan, Promise Land, Land of Israel, Judea and Palestine."],
-["Which list gives the 3 places of Jewish worship?","Tabernacle, Temple, Synagogue",["Tabernacle, Temple, Palace","Tent, Altar, Synagogue","Temple, Synagogue, Court"],"A tent first, then the Temple, then the synagogue after the captivity."],
-["Which list gives the 5 offerings of Israel?","Burnt, Food, Peace, Sin, and offerings for things deceitfully taken",["Burnt, Food, Peace, Sin, and Harvest offerings","Burnt, Food, Drink, Sin, and offerings for things taken by fraud","Burnt, Incense, Peace, Sin, and offerings for things deceitfully taken"],"Burnt, Food, Peace, Sin, and the offering for things deceitfully or fraudulently taken."],
-["Which list gives the 5 sects of the Jews?","Pharisees, Sadducees, Samaritans, Essenes, Herodians",["Pharisees, Sadducees, Samaritans, Levites, Herodians","Pharisees, Philistines, Samaritans, Essenes, Herodians","Pharisees, Sadducees, Edomites, Essenes, Herodians"],"Spell the fourth one Essenes."],
-["Which list gives the 6 days of creation in order?","Light; heavens; dry land and water; sun, moon and stars; creatures of water and air; creatures of earth and man",["Heavens; light; dry land and water; sun, moon and stars; creatures of water and air; creatures of earth and man","Light; heavens; sun, moon and stars; dry land and water; creatures of water and air; creatures of earth and man","Light; heavens; dry land and water; sun, moon and stars; creatures of earth and man; creatures of water and air"],"Days 1 to 3 make the places and days 4 to 6 fill them."],
 ["On which day of creation did God make the sun, moon and stars?","The fourth day",["The second day","The third day","The fifth day"],"Light on day 1, heavens day 2, land and water day 3, sun moon stars day 4."],
 ["What did God set apart and rest on after the six days?","The seventh day, the Sabbath",["The sixth day, the day of man","The first day, the day of light","The eighth day, the day of rest"],"God rested on the seventh day."],
 ["Where is the first promise of a Savior found?","Genesis 3:15",["Genesis 1:1","Genesis 6:8","Genesis 12:3"],"It comes right after the sin of man, in Genesis 3."],
 ["Which of Noah's sons is the ancestor of the Africans and Canaanites?","Ham",["Shem","Japheth","Seth"],"Shem went to Middle Asia, Ham south to Africa, Japheth west to Europe."],
-["Which list names Noah's three sons?","Shem, Ham, Japheth",["Shem, Cush, Japheth","Shem, Ham, Lot","Seth, Ham, Japheth"],"Abraham came from Shem."],
-["Which list names the 4 patriarchs from Abraham until Moses?","Abraham, Isaac, Jacob, Joseph",["Abraham, Isaac, Jacob, Moses","Noah, Abraham, Isaac, Jacob","Abraham, Lot, Isaac, Jacob"],"A, I, J, J."],
 ["Which son of Isaac gave away his birthright for a bowl of stew?","Esau",["Jacob","Joseph","Laban"],"Esau traded it away, and the Edomites came from him."],
 ["Who bought Joseph when the traders took him to Egypt?","Potiphar, an official of Pharaoh",["Pharaoh himself, the king of Egypt","The chief baker in Pharaoh's court","A merchant from the land of Midian"],"Potiphar bought him."],
 ["What did Joseph become in Egypt?","Governor of Egypt, second only to Pharaoh",["Chief priest of the temple of Egypt","Commander of the army of Pharaoh","Keeper of the king's prison for life"],"God used the dreams to raise him to governor."],
@@ -212,10 +206,6 @@ const QS=[
 ["After the kingdom divided, which kingdom was in the north and which in the south?","Israel in the north, Judah in the south",["Judah in the north, Israel in the south","Israel in the north, Samaria in the south","Judea in the north, Judah in the south"],"North is Israel, south is Judah."],
 ["In what year did the northern kingdom fall to Assyria?","722 B.C.",["587 B.C.","538 B.C.","391 B.C."],"Judah fell in 587 and the return came in 538."],
 ["Which city was the capital of Judah?","Jerusalem",["Samaria","Bethel","Sichem"],"Judah was the southern kingdom."],
-["Which list gives the 10 plagues in order?","Blood, Frogs, Lice, Flies, Cattle, Boils, Hail, Locusts, Darkness, Firstborn",["Blood, Frogs, Flies, Lice, Cattle, Boils, Hail, Locusts, Darkness, Firstborn","Blood, Frogs, Lice, Flies, Boils, Cattle, Hail, Locusts, Darkness, Firstborn","Blood, Frogs, Lice, Flies, Cattle, Boils, Locusts, Hail, Darkness, Firstborn"],"Blood, Frogs, Lice, Flies, Cattle, Boils, Hail, Locusts, Darkness, Death."],
-["Which list gives the 5 miracles on the journey in order?","Cloud and fire, Red Sea, Marah, Manna, Rock",["Cloud and fire, Marah, Red Sea, Manna, Rock","Cloud and fire, Red Sea, Burning bush, Manna, Rock","Red Sea, Cloud and fire, Marah, Manna, Rock"],"Cloud, Sea, Marah, Manna, Rock."],
-["How were Moses' 120 years divided?","40 years in Egypt, 40 in Midian, 40 leading Israel",["40 years in Midian, 40 in Egypt, 40 leading Israel","60 years in Egypt, 20 in Midian, 40 leading Israel","40 years in Egypt, 20 in Midian, 60 leading Israel"],"Egyptian, Arabian, Israelite."],
-["Which list gives the 3 feasts of Israel?","Passover, Pentecost, Tabernacles",["Passover, Trumpets, Tabernacles","Passover, Pentecost, Sabbath","Pentecost, Tabernacles, Purim"],"Passover remembers freedom from Egypt, Pentecost the harvest, Tabernacles life in tents."],
 ["What does the Feast of Weeks (Pentecost) give thanks for?","The harvest",["The freedom from Egypt","The living in tents","The giving of the law"],"It marks the harvest."],
 ["Where did Moses die?","On Mt. Nebo in Moab",["On Mt. Sinai","On Mt. Carmel","In the land of Goshen"],"God buried him and no one knows where."],
 ["Why was Moses not allowed to enter the Promised Land?","He struck the rock instead of speaking to it",["He broke the first tablets of stone","He made the golden calf","He killed an Egyptian in his youth"],"He did not glorify God at the rock."],
@@ -241,6 +231,20 @@ const QS=[
 ,["On which day of creation was man made?","The sixth day",["The third day","The fifth day","The seventh day"],"Living creatures of the earth, and man, came on day 6."]
 ];
 
+QS.push(
+{e:1,q:"List the 5 names of the Holy Land",items:[["Canaan","canaan"],["Promise Land","promise"],["Land of Israel","israel"],["Judea","judea,judaea"],["Palestine","palestin"]],x:"Canaan, Promise Land, Land of Israel, Judea, Palestine."},
+{e:1,q:"List the 3 places of Jewish worship",items:[["Tabernacle","tabernacle,tent"],["Temple","temple"],["Synagogue","synagogue"]],x:"Tent, Temple, Synagogue."},
+{e:1,q:"List the 5 offerings of Israel",items:[["Burnt offerings","burnt"],["Food offerings","food,meal,grain"],["Peace offerings","peace"],["Offerings for sin","sin"],["Offerings for things deceitfully taken","deceit,fraud,taken"]],x:"Burnt, Food, Peace, Sin, and things deceitfully or fraudulently taken."},
+{e:1,q:"List the 5 sects of the Jews",items:[["Pharisees","pharisee"],["Sadducees","sadducee"],["Samaritans","samaritan"],["Essenes","essene"],["Herodians","herodian"]],x:"Spell the fourth one Essenes."},
+{e:1,q:"List what God made on each of the 6 days of creation",items:[["Light (day 1)","light"],["Heavens (day 2)","heaven,sky"],["Dry land and water (day 3)","land,dry"],["Sun, moon and stars (day 4)","sun,moon,star"],["Living creatures in water and air (day 5)","air,fish,bird,sea"],["Living creatures on earth, and man (day 6)","man,animal,beast,earth,cattle"]],x:"Days 1 to 3 make the places and days 4 to 6 fill them."},
+{e:1,q:"Name Noah's three sons",items:[["Shem","shem"],["Ham","ham"],["Japheth","japhet"]],x:"Shem, Ham, Japheth."},
+{e:1,q:"List the 4 patriarchs from Abraham until Moses",items:[["Abraham","abraham,abram"],["Isaac","isaac"],["Jacob","jacob"],["Joseph","joseph"]],x:"A, I, J, J."},
+{e:1,q:"List the 10 plagues of Egypt",items:[["Water turned to blood","blood"],["Frogs","frog"],["Lice","lice,gnat"],["Flies","fly,flies,swarm"],["Cattle pestilence","cattle,pestilence,livestock,murrain"],["Boils","boil"],["Hail","hail"],["Locusts","locust"],["Darkness","dark"],["Death of the firstborn","firstborn,first born,death"]],x:"Blood, Frogs, Lice, Flies, Cattle, Boils, Hail, Locusts, Darkness, Death."},
+{e:1,q:"List the 5 miracles on Israel's journey",items:[["Cloud by day and pillar of fire by night","cloud,pillar"],["Parting of the Red Sea","red sea,sea,part"],["Bitter water of Marah made sweet","marah,bitter"],["Manna from heaven","manna"],["Water from the rock","rock"]],x:"Cloud, Sea, Marah, Manna, Rock."},
+{e:1,q:"List the 3 feasts of Israel",items:[["Passover","passover"],["Pentecost (Feast of Weeks)","pentecost,week"],["Feast of Tabernacles","tabernacle,booth"]],x:"Passover, Pentecost, Tabernacles."},
+{e:1,q:"List the 3 stages of Moses' 120 years",items:[["40 years in Egypt","egypt"],["40 years in Midian","midian,arab"],["40 years leading Israel","israel,lead,wilderness"]],x:"Egyptian, Arabian, Israelite."}
+);
+
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -260,7 +264,7 @@ const ak=()=>G.round+"_"+G.qi;
 const score=p=>Object.entries(p.ans||{}).reduce((s,[k,v])=>k.indexOf(G.round+"_")===0?s+(v.p||0):s,0);
 const ranked=()=>P.map(p=>({p,s:score(p)})).sort((a,b)=>b.s-a.s||(a.p.joinedAt||0)-(b.p.joinedAt||0));
 const curQ=()=>QS[G.qids[G.qi]];
-const tally=p=>{let r=0;Object.entries(p.ans||{}).forEach(([k,v])=>{if(k.indexOf(G.round+"_")===0&&v.p>0)r++;});
+const tally=p=>{let r=0;Object.entries(p.ans||{}).forEach(([k,v])=>{if(k.indexOf(G.round+"_")===0&&(v.n?v.m===v.n:v.p>0))r++;});
   const asked=G.state==="end"?G.qids.length:G.qi+(G.state==="reveal"?1:0);return{r,w:Math.max(0,asked-r)};};
 const tline=p=>{const t=tally(p);return t.r+" right, "+t.w+" wrong";};
 
@@ -358,52 +362,93 @@ function renderLobby(){
   $("hostbox").hidden=!isHost;$("waitHost").hidden=isHost;
   $("lhint").textContent=isHost?"Wait here while your friends join. Start the game when everyone is in.":"You are in. The host will start the game when everyone has joined.";
 }
+const isE=q=>!Array.isArray(q);
+const qtext=q=>isE(q)?q.q:q[0];
+const qsecs=()=>isE(curQ())?Math.min(90,G.secs*2):G.secs;
+function matchE(q,vals){
+  const n=q.items.length,keys=q.items.map(it=>it[1].split(",")),low=vals.map(v=>v.toLowerCase());
+  const owner=new Array(low.length).fill(-1);
+  const fits=(i,j)=>low[j]&&keys[i].some(k=>low[j].indexOf(k)>=0);
+  const tryItem=(i,seen)=>{for(let j=0;j<low.length;j++){if(!fits(i,j)||seen[j])continue;seen[j]=1;if(owner[j]<0||tryItem(owner[j],seen)){owner[j]=i;return true;}}return false;};
+  for(let i=0;i<n;i++)tryItem(i,{});
+  const got=[];owner.forEach(i=>{if(i>=0)got.push(i);});
+  return{m:got.length,got:got.sort((x,y)=>x-y)};
+}
 function startQuestion(key){
   const q=curQ();advancing=false;
   const done=me&&me.ans&&me.ans[ak()];
-  cur={key,opts:shuffle([q[1]].concat(q[2])),start:performance.now(),locked:!!done,picked:done?null:null,up:false};
-  if(done)cur.picked=cur.opts.indexOf(done.t);
+  cur={key,opts:isE(q)?[]:shuffle([q[1]].concat(q[2])),inputs:[],start:performance.now(),locked:!!done,picked:null,up:false};
+  if(done&&!isE(q))cur.picked=cur.opts.indexOf(done.t);
+  const secs=qsecs();
   clearInterval(tick);clearTimeout(hostTimer);
-  tick=setInterval(()=>{const left=G.secs-(performance.now()-cur.start)/1000;
-    $("pbar").style.width=Math.max(0,left/G.secs*100)+"%";
-    if(left<=0&&!cur.up){cur.up=true;cur.locked=true;renderPlay();}},100);
-  if(isHost){const qi=G.qi,rd=G.round;hostTimer=setTimeout(()=>{if(G&&G.state==="question"&&G.qi===qi&&G.round===rd)writeG({state:"reveal"});},G.secs*1000+1500);}
+  tick=setInterval(()=>{const left=secs-(performance.now()-cur.start)/1000;
+    $("pbar").style.width=Math.max(0,left/secs*100)+"%";
+    if(left<=0&&!cur.up){cur.up=true;if(isE(q)&&!cur.locked)answerE();else{cur.locked=true;renderPlay();}}},100);
+  if(isHost){const qi=G.qi,rd=G.round;hostTimer=setTimeout(()=>{if(G&&G.state==="question"&&G.qi===qi&&G.round===rd)writeG({state:"reveal"});},secs*1000+1800);}
   $("pbar").style.width="100%";
   const box=$("popts");box.replaceChildren();
-  cur.opts.forEach((t,i)=>{const b=el("button","opt");b.type="button";b.appendChild(el("b",null,"ABCD"[i]));b.appendChild(el("span",null,t));b.onclick=()=>answer(i);box.appendChild(b);});
+  if(isE(q)){
+    q.items.forEach((it,i)=>{const w=el("div","enum");w.appendChild(el("span","n",(i+1)+"."));
+      const inp=document.createElement("input");inp.type="text";inp.id="e"+i;inp.autocomplete="off";inp.autocapitalize="none";inp.setAttribute("aria-label","Answer "+(i+1));
+      inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();const nx=cur.inputs[i+1];if(nx)nx.focus();else answerE();}};
+      w.appendChild(inp);box.appendChild(w);cur.inputs.push(inp);});
+    const b=el("button","btn","Lock in answers");b.type="button";b.onclick=()=>answerE();box.appendChild(b);
+    if(done){cur.inputs.forEach((inp,i)=>{inp.value=(done.t.split(" | ")[i])||"";});}
+  }else{
+    cur.opts.forEach((t,i)=>{const b=el("button","opt");b.type="button";b.appendChild(el("b",null,"ABCD"[i]));b.appendChild(el("span",null,t));b.onclick=()=>answer(i);box.appendChild(b);});
+  }
 }
 function renderPlay(){
+  const q=curQ();
   $("pn").textContent="Question "+(G.qi+1)+" of "+G.qids.length;
   $("pscore").textContent=me?score(me)+" pts, "+tline(me):"";
-  $("pq").textContent=curQ()[0];
-  [...$("popts").children].forEach((b,i)=>{b.disabled=cur.locked;b.classList.toggle("sel",cur.picked===i);});
-  const k=ak(),got=P.filter(p=>p.ans&&p.ans[k]).length;
-  $("pinfo").textContent=cur.picked!=null?"Locked in. "+got+" of "+P.length+" answered.":cur.up?"Time is up.":(isHost?got+" of "+P.length+" answered.":"");
+  $("pq").textContent=qtext(q);
+  if(isE(q)){cur.inputs.forEach(i=>{i.disabled=cur.locked;});const bt=$("popts").querySelector("button");if(bt)bt.disabled=cur.locked;}
+  else [...$("popts").children].forEach((b,i)=>{b.disabled=cur.locked;b.classList.toggle("sel",cur.picked===i);});
+  const k=ak(),got=P.filter(p=>p.ans&&p.ans[k]).length,sent=cur.locked&&me&&me.ans&&me.ans[k];
+  $("pinfo").textContent=sent?"Locked in. "+got+" of "+P.length+" answered.":cur.up?"Time is up.":(isE(q)?"Type as many as you can in any order. Spelling can be loose.":(isHost?got+" of "+P.length+" answered.":""));
 }
 async function answer(i){
   if(cur.locked||!me)return;
   const q=curQ(),t=cur.opts[i],el_=(performance.now()-cur.start)/1000;
-  const ok=t===q[1],pts=ok?Math.round(1000*(1-0.5*Math.min(1,el_/G.secs))):0;
+  const ok=t===q[1],pts=ok?Math.round(1000*(1-0.5*Math.min(1,el_/qsecs()))):0;
   cur.locked=true;cur.picked=i;
   me.ans=Object.assign({},me.ans);me.ans[ak()]={t,p:pts};
   renderPlay();await writeMe();
 }
+async function answerE(){
+  if(cur.locked&&me&&me.ans&&me.ans[ak()])return;
+  if(!me)return;
+  const q=curQ(),vals=cur.inputs.map(i=>i.value.trim()),r=matchE(q,vals),el_=(performance.now()-cur.start)/1000,n=q.items.length;
+  const pts=Math.round(1000*(r.m/n)*(1-0.5*Math.min(1,el_/qsecs())));
+  cur.locked=true;
+  me.ans=Object.assign({},me.ans);me.ans[ak()]={t:vals.join(" | "),p:pts,m:r.m,n,g:r.got};
+  renderPlay();await writeMe();
+}
 function renderReveal(){
-  const q=curQ(),k=ak(),mine=me&&me.ans&&me.ans[k];
+  const q=curQ(),k=ak(),mine=me&&me.ans&&me.ans[k],E=isE(q);
   $("rn").textContent="Question "+(G.qi+1)+" of "+G.qids.length;
   $("rscore").textContent=me?score(me)+" pts, "+tline(me):"";
   const v=$("rverdict");
   if(!mine){v.textContent="No answer";v.className="verdict bad";}
+  else if(E){const all=mine.m===mine.n;v.textContent=(all?"All "+mine.n+" correct":mine.m+" of "+mine.n+" correct")+", +"+mine.p;v.className="verdict "+(all?"ok":"bad");}
   else if(mine.t===q[1]){v.textContent="Correct, +"+mine.p;v.className="verdict ok";}
   else{v.textContent="Not this time";v.className="verdict bad";}
-  $("rq").textContent=q[0];
+  $("rq").textContent=qtext(q);
   const box=$("ropts");box.replaceChildren();
-  cur.opts.forEach((t,i)=>{const b=el("div","opt");b.appendChild(el("b",null,"ABCD"[i]));b.appendChild(el("span",null,t));
-    if(t===q[1])b.classList.add("ok");else if(mine&&mine.t===t)b.classList.add("bad");else b.classList.add("dim");box.appendChild(b);});
-  $("rexp").textContent=q[3];
+  if(E){
+    q.items.forEach((it,i)=>{const b=el("div","opt");b.appendChild(el("b",null,String(i+1)));b.appendChild(el("span",null,it[0]));
+      b.classList.add(mine&&mine.g&&mine.g.indexOf(i)>=0?"ok":"bad");box.appendChild(b);});
+    $("rexp").textContent=q.x;
+  }else{
+    cur.opts.forEach((t,i)=>{const b=el("div","opt");b.appendChild(el("b",null,"ABCD"[i]));b.appendChild(el("span",null,t));
+      if(t===q[1])b.classList.add("ok");else if(mine&&mine.t===t)b.classList.add("bad");else b.classList.add("dim");box.appendChild(b);});
+    $("rexp").textContent=q[3];
+  }
   const who=$("rwho");who.replaceChildren();
-  P.slice().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)).forEach(p=>{const a=p.ans&&p.ans[k];const good=a&&a.t===q[1];
-    who.appendChild(el("span",good?"y":"n",p.name+(good?" +"+a.p:a?" wrong":" no answer")));});
+  P.slice().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)).forEach(p=>{const a=p.ans&&p.ans[k];
+    if(E){const all=a&&a.m===a.n;who.appendChild(el("span",all?"y":"n",p.name+(a?" "+a.m+"/"+a.n+(a.p?" +"+a.p:""):" no answer")));}
+    else{const good=a&&a.t===q[1];who.appendChild(el("span",good?"y":"n",p.name+(good?" +"+a.p:a?" wrong":" no answer")));}});
   lb($("rlb"),5);
   const last=G.qi+1>=G.qids.length;
   $("next").hidden=!isHost;$("next").textContent=last?"Final results":"Next question";
