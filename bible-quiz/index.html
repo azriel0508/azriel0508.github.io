@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-#host,#join,#rejoin,#st,label[for=cd]{display:none!important}
 /* Layout: one centered column, big tap targets, one screen at a time */
 :root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#d5dce8;--acc:#e0a100;--accink:#241a00;--ok:#0e7c4a;--okbg:#d8f3e5;--bad:#b3362f;--badbg:#fbe0de;--sel:#dfe8fb;--head:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1626;--card:#16233a;--ink:#eaf0fb;--mute:#9aa8c0;--line:#2a3a57;--acc:#f2b705;--accink:#241a00;--ok:#5fd39b;--okbg:#12382a;--bad:#ff8a80;--badbg:#42201e;--sel:#223457;color-scheme:dark}}
@@ -58,18 +57,18 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 <section id="home" class="screen">
   <div class="card">
     <h1>Bible History Quiz</h1>
-    <p class="mute">55 questions from your past quizzes and lessons. Play alone, or type the same 4 letters as your friends to get the same 20 questions and compare scores.</p>
+    <p class="mute">55 questions from your past quizzes and lessons. Play live with friends, or practise alone.</p>
     <label for="nm" class="tag">Your name</label>
     <input id="nm" maxlength="16" autocomplete="nickname" placeholder="Felix">
     <p id="st" class="tag">Connecting to multiplayer...</p>
     <div class="row">
       <button id="host" class="btn">Host a game</button>
-      <button id="solo" class="btn alt">Play alone (random)</button>
+      <button id="solo" class="btn alt">Play alone</button>
     </div>
     <label for="cd" class="tag">Friend's game code</label>
     <div class="row"><input id="cd" class="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button id="join" class="btn">Join</button></div>
-    <button id="chal" class="btn">Play with this code</button>
-    <p class="tag">Pick any 4 letters, or leave it blank for a new code. Send the code to your friends, play on your own phones, then compare scores in the group chat.</p>
+    <button id="chal" class="btn alt">Same 20 questions by code, no host</button>
+    <p class="tag">No live game? Everyone types the same 4 letters here and plays on their own at the same time. Compare scores in the group chat.</p>
     <button id="rejoin" class="btn alt" hidden>Rejoin game</button>
   </div>
 </section>
@@ -131,7 +130,50 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 </section>
 </main>
 <div id="toast" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
+/* ---------- live game server: a free public MQTT broker, no sign in ---------- */
+const BROKER="wss://broker.hivemq.com:8884/mqtt",NS="bhq1-felix/";
+function makeDb(){
+  return new Promise((resolve,reject)=>{
+    if(!window.mqtt){reject(new Error("library missing"));return;}
+    const cache={},subs=new Set(),listeners=[];
+    const client=mqtt.connect(BROKER,{clean:true,connectTimeout:8000,reconnectPeriod:2000,clientId:"bhq_"+Math.random().toString(16).slice(2)});
+    let done=false;
+    const timer=setTimeout(()=>{if(!done){done=true;try{client.end(true);}catch(e){}reject(new Error("timeout"));}},10000);
+    client.on("connect",()=>{if(!done){done=true;clearTimeout(timer);resolve(api);}});
+    client.on("error",()=>{});
+    client.on("message",(t,m)=>{let d=null;try{d=JSON.parse(m.toString());}catch(e){}
+      if(d&&typeof d==="object")cache[t]=d;else delete cache[t];
+      listeners.slice().forEach(l=>l(t));});
+    const sub=t=>{if(!subs.has(t)){subs.add(t);client.subscribe(t,{qos:1});}};
+    const pub=(t,d)=>{cache[t]=d;client.publish(t,JSON.stringify(d),{retain:true,qos:1});listeners.slice().forEach(l=>l(t));};
+    const drop=l=>{const i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1);};
+    const api={
+      doc(path){
+        const topic=NS+path;
+        const snap=()=>({exists:topic in cache,data:()=>cache[topic],id:path.split("/").pop()});
+        return{
+          get(){sub(topic);return new Promise(res=>{
+            if(topic in cache){res(snap());return;}
+            const l=t=>{if(t===topic){clearTimeout(to);drop(l);res(snap());}};
+            const to=setTimeout(()=>{drop(l);res(snap());},1200);
+            listeners.push(l);});},
+          set(d){pub(topic,d);return Promise.resolve();},
+          update(p){pub(topic,Object.assign({},cache[topic]||{},p));return Promise.resolve();},
+          onSnapshot(cb){sub(topic);const l=t=>{if(t===topic)cb(snap());};listeners.push(l);
+            if(topic in cache)setTimeout(()=>cb(snap()),0);return()=>drop(l);}
+        };
+      },
+      collection(path){
+        const prefix=NS+path+"/";
+        const docs=()=>Object.keys(cache).filter(t=>t.indexOf(prefix)===0&&t.slice(prefix.length).indexOf("/")<0).map(t=>({id:t.slice(prefix.length),data:()=>cache[t]}));
+        return{onSnapshot(cb){sub(prefix+"+");const l=t=>{if(t.indexOf(prefix)===0)cb({docs:docs()});};listeners.push(l);
+          setTimeout(()=>cb({docs:docs()}),0);return()=>drop(l);}};
+      }
+    };
+  });
+}
 const QS=[
 ["Which list gives the 5 names of the Holy Land?","Canaan, Promise Land, Land of Israel, Judea, Palestine",["Canaan, Promise Land, Land of Israel, Samaria, Galilee","Egypt, Promise Land, Land of Israel, Judea, Palestine","Canaan, Mesopotamia, Land of Israel, Judea, Palestine"],"The five names are Canaan, Promise Land, Land of Israel, Judea and Palestine."],
 ["Which list gives the 3 places of Jewish worship?","Tabernacle, Temple, Synagogue",["Tabernacle, Temple, Palace","Tent, Altar, Synagogue","Temple, Synagogue, Court"],"A tent first, then the Temple, then the synagogue after the captivity."],
@@ -200,7 +242,7 @@ $("nm").value=name;
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!==id);}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,5000);}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-function needDb(){if(db)return true;toast("Sign in to Claude in this browser, reload the page, then try again.");return false;}
+function needDb(){if(db)return true;toast("The game server is not connected yet. Wait a moment or reload the page.");return false;}
 function myName(){const v=$("nm").value.trim().slice(0,16)||"Player";name=v;LS.set("bhq-name",v);return v;}
 const gdoc=()=>db.doc("games/"+code);
 const pcol=()=>db.collection("games/"+code+"/players");
@@ -212,31 +254,21 @@ const curQ=()=>QS[G.qids[G.qi]];
 
 /* ---------- connection ---------- */
 (async()=>{
-  let canWrite=null;
-  try{
-    if(window.claude&&claude.use){
-      const user=await claude.use("user");
-      if(user&&user.id){uid=await user.id();}
-      if(user&&user.can){try{canWrite=await user.can("data.write");}catch(e){}}
-      db=await claude.use("db");
-    }
-  }catch(e){db=null;}
-  if(!uid){uid=LS.get("bhq-uid");if(!uid){uid="p"+Math.random().toString(36).slice(2,10);LS.set("bhq-uid",uid);}}
-  if(db&&canWrite===false){$("st").textContent="You can view this page but not edit it, so you cannot join a game. Ask the host to give you edit access, then reload.";}
-  else if(db){$("st").textContent="Multiplayer ready.";
+  uid=LS.get("bhq-uid");if(!uid){uid="p"+Math.random().toString(36).slice(2,10);LS.set("bhq-uid",uid);}
+  $("st").textContent="Connecting to the game server...";
+  try{db=await makeDb();}catch(e){db=null;}
+  if(db){$("st").textContent="Ready. Host a game, or join with a friend's code.";
     const last=LS.get("bhq-code");if(last){$("rejoin").hidden=false;$("rejoin").textContent="Rejoin game "+last;}}
-  else $("st").textContent="Multiplayer needs you signed in to Claude. You can still play alone.";
+  else $("st").textContent="Could not reach the game server. Check your connection and reload, or play with a code instead.";
 })();
-setTimeout(()=>{if(!db&&$("st").textContent.indexOf("Connecting")===0)$("st").textContent="Still connecting. You can play alone while you wait.";},9000);
-
 /* ---------- writes ---------- */
 async function writeG(patch){
   if(solo){G=Object.assign({},G,patch);onGame();return;}
-  try{await gdoc().update(patch);}catch(e){toast("Could not update the game. Try again.");}
+  try{await gdoc().update(patch);}catch(e){toast("Could not update the game: "+(e&&e.message?e.message:e));}
 }
 async function writeMe(){
   if(solo){P=[me];onPlayers();return;}
-  try{await pdoc(uid).set(me);}catch(e){toast("Could not save your answer. The host needs to share the page so friends can edit.");}
+  try{await pdoc(uid).set(me);}catch(e){toast("Could not save your answer: "+(e&&e.message?e.message:e));}
 }
 
 /* ---------- start, join, leave ---------- */
@@ -249,7 +281,7 @@ async function hostGame(){
     try{const s=await gdoc().get();if(s.exists)continue;
       await gdoc().set({hostId:uid,hostName:name,state:"lobby",round:0,qi:0,created:Date.now()});
       isHost=true;await joinAs();return;
-    }catch(e){toast("Could not create the game. Ask for edit access to this page.");return;}
+    }catch(e){toast("Could not create the game: "+(e&&e.message?e.message:e));$("st").textContent="Error: "+(e&&e.message?e.message:e);return;}
   }
 }
 async function joinGame(c){
@@ -257,7 +289,7 @@ async function joinGame(c){
   myName();code=c.toUpperCase().trim();
   try{const s=await gdoc().get();if(!s.exists){toast("No game with that code.");code=null;return;}
     isHost=s.data().hostId===uid;await joinAs();
-  }catch(e){toast("Could not join. Check the code.");code=null;}
+  }catch(e){toast("Could not join: "+(e&&e.message?e.message:e));code=null;}
 }
 async function joinAs(){
   solo=false;meLoaded=false;
@@ -265,7 +297,7 @@ async function joinAs(){
   try{const s=await pdoc(uid).get();if(s.exists)existing=s.data();}catch(e){}
   me=existing?Object.assign({},existing,{name}):{uid,name,joinedAt:Date.now(),ans:{}};
   me.ans=Object.assign({},me.ans);
-  try{await pdoc(uid).set(me);}catch(e){toast("Could not join. The host needs to share the page with edit access.");code=null;return;}
+  try{await pdoc(uid).set(me);}catch(e){toast("Could not join: "+(e&&e.message?e.message:e));code=null;return;}
   LS.set("bhq-code",code);meLoaded=true;subscribe();
 }
 function subscribe(){
