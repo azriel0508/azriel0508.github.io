@@ -43,7 +43,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 .verdict{font:800 1.5rem var(--head)}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lb li{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px}
-.lb .n{flex:0 0 24px;font-weight:800;font-family:var(--head)}.lb .nm{flex:1;overflow-wrap:anywhere}.lb .sc{font-variant-numeric:tabular-nums;font-weight:600}
+.lb .n{flex:0 0 24px;font-weight:800;font-family:var(--head)}.lb .nm{flex:1;overflow-wrap:anywhere}.lb .ra{font-size:.8rem;color:var(--mute);white-space:nowrap}.lb .sc{font-variant-numeric:tabular-nums;font-weight:600}
 .lb li.me{outline:2px solid var(--acc)}
 .tag{font-size:.8rem;font-weight:600;color:var(--mute)}
 .who{display:flex;flex-wrap:wrap;gap:6px}.who span{border-radius:99px;padding:4px 10px;font-size:.9rem;font-weight:600}
@@ -57,19 +57,26 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 <section id="home" class="screen">
   <div class="card">
     <h1>Bible History Quiz</h1>
-    <p class="mute">55 questions from your past quizzes and lessons. Play live with friends, or practise alone.</p>
+    <p class="mute">55 questions from your past quizzes and lessons.</p>
     <label for="nm" class="tag">Your name</label>
     <input id="nm" maxlength="16" autocomplete="nickname" placeholder="Felix">
     <p id="st" class="tag">Connecting to multiplayer...</p>
-    <div class="row">
-      <button id="host" class="btn">Host a game</button>
-      <button id="solo" class="btn alt">Play alone</button>
-    </div>
-    <label for="cd" class="tag">Friend's game code</label>
-    <div class="row"><input id="cd" class="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button id="join" class="btn">Join</button></div>
-    <button id="chal" class="btn alt">Same 20 questions by code, no host</button>
-    <p class="tag">No live game? Everyone types the same 4 letters here and plays on their own at the same time. Compare scores in the group chat.</p>
+  </div>
+  <div class="card">
+    <h2>Host a game</h2>
+    <p class="mute">Get a code, then wait in the lobby while your friends join. You start the game when everyone is in.</p>
+    <button id="host" class="btn">Host a game</button>
     <button id="rejoin" class="btn alt" hidden>Rejoin game</button>
+  </div>
+  <div class="card">
+    <h2>Join a game</h2>
+    <label for="cd" class="tag">Code from the host</label>
+    <div class="row"><input id="cd" class="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button id="join" class="btn">Join</button></div>
+  </div>
+  <div class="card">
+    <h2>No host needed</h2>
+    <div class="row"><button id="solo" class="btn alt">Play alone</button><button id="chal" class="btn alt">Same 20 questions by code</button></div>
+    <p class="tag">The second button uses the code box above. Everyone types the same 4 letters, plays on their own and compares scores in the group chat.</p>
   </div>
 </section>
 
@@ -78,6 +85,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
     <p class="tag">Game code. Friends open this page and type it in.</p>
     <div id="lcode" class="bigcode"></div>
     <h2 id="lcount"></h2>
+    <p id="lhint" class="mute"></p>
     <div id="lplayers" class="chips"></div>
   </div>
   <div class="card" id="hostbox" hidden>
@@ -122,6 +130,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-f
 <section id="end" class="screen" hidden>
   <div class="card">
     <h1 id="ewin"></h1>
+    <p id="emine" class="qtext"></p>
     <p class="mute" id="esub"></p>
     <ol id="elb" class="lb"></ol>
   </div>
@@ -251,6 +260,9 @@ const ak=()=>G.round+"_"+G.qi;
 const score=p=>Object.entries(p.ans||{}).reduce((s,[k,v])=>k.indexOf(G.round+"_")===0?s+(v.p||0):s,0);
 const ranked=()=>P.map(p=>({p,s:score(p)})).sort((a,b)=>b.s-a.s||(a.p.joinedAt||0)-(b.p.joinedAt||0));
 const curQ=()=>QS[G.qids[G.qi]];
+const tally=p=>{let r=0;Object.entries(p.ans||{}).forEach(([k,v])=>{if(k.indexOf(G.round+"_")===0&&v.p>0)r++;});
+  const asked=G.state==="end"?G.qids.length:G.qi+(G.state==="reveal"?1:0);return{r,w:Math.max(0,asked-r)};};
+const tline=p=>{const t=tally(p);return t.r+" right, "+t.w+" wrong";};
 
 /* ---------- connection ---------- */
 (async()=>{
@@ -344,6 +356,7 @@ function renderLobby(){
   const box=$("lplayers");box.replaceChildren();
   P.slice().sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)).forEach(p=>box.appendChild(el("span","chip",p.name+(p.uid===G.hostId?" (host)":""))));
   $("hostbox").hidden=!isHost;$("waitHost").hidden=isHost;
+  $("lhint").textContent=isHost?"Wait here while your friends join. Start the game when everyone is in.":"You are in. The host will start the game when everyone has joined.";
 }
 function startQuestion(key){
   const q=curQ();advancing=false;
@@ -361,7 +374,7 @@ function startQuestion(key){
 }
 function renderPlay(){
   $("pn").textContent="Question "+(G.qi+1)+" of "+G.qids.length;
-  $("pscore").textContent=(me?score(me):0)+" pts";
+  $("pscore").textContent=me?score(me)+" pts, "+tline(me):"";
   $("pq").textContent=curQ()[0];
   [...$("popts").children].forEach((b,i)=>{b.disabled=cur.locked;b.classList.toggle("sel",cur.picked===i);});
   const k=ak(),got=P.filter(p=>p.ans&&p.ans[k]).length;
@@ -378,7 +391,7 @@ async function answer(i){
 function renderReveal(){
   const q=curQ(),k=ak(),mine=me&&me.ans&&me.ans[k];
   $("rn").textContent="Question "+(G.qi+1)+" of "+G.qids.length;
-  $("rscore").textContent=(me?score(me):0)+" pts";
+  $("rscore").textContent=me?score(me)+" pts, "+tline(me):"";
   const v=$("rverdict");
   if(!mine){v.textContent="No answer";v.className="verdict bad";}
   else if(mine.t===q[1]){v.textContent="Correct, +"+mine.p;v.className="verdict ok";}
@@ -398,14 +411,16 @@ function renderReveal(){
 }
 function lb(ol,max){
   ol.replaceChildren();const r=ranked();
-  r.slice(0,max).forEach((x,i)=>{const li=el("li",x.p.uid===uid?"me":"");li.appendChild(el("span","n",String(i+1)));li.appendChild(el("span","nm",x.p.name));li.appendChild(el("span","sc",x.s+" pts"));ol.appendChild(li);});
+  r.slice(0,max).forEach((x,i)=>{const li=el("li",x.p.uid===uid?"me":"");li.appendChild(el("span","n",String(i+1)));li.appendChild(el("span","nm",x.p.name));li.appendChild(el("span","ra",tline(x.p)));li.appendChild(el("span","sc",x.s+" pts"));ol.appendChild(li);});
   const idx=r.findIndex(x=>x.p.uid===uid);
-  if(idx>=max){const x=r[idx],li=el("li","me");li.appendChild(el("span","n",String(idx+1)));li.appendChild(el("span","nm",x.p.name));li.appendChild(el("span","sc",x.s+" pts"));ol.appendChild(li);}
+  if(idx>=max){const x=r[idx],li=el("li","me");li.appendChild(el("span","n",String(idx+1)));li.appendChild(el("span","nm",x.p.name));li.appendChild(el("span","ra",tline(x.p)));li.appendChild(el("span","sc",x.s+" pts"));ol.appendChild(li);}
 }
 function renderEnd(){
   const r=ranked();
   $("ewin").textContent=r.length?(solo?"You scored "+r[0].s+" points":r[0].p.name+" wins"):"Game over";
   $("esub").textContent=solo?(challenge?"Challenge "+challenge+": send your score to your friends. Anyone who types "+challenge+" gets the same 20 questions.":"20 random questions. Play again for a new mix."):"Final scores after "+G.qids.length+" questions.";
+  const mine=P.find(p=>p.uid===uid)||me;
+  if(mine){const t=tally(mine);$("emine").textContent="You got "+t.r+" right and "+t.w+" wrong out of "+G.qids.length+".";}
   lb($("elb"),50);
   $("again").hidden=!isHost||(solo&&!!challenge);$("again").textContent=solo?"Play again":"Back to lobby";
   $("leave2").textContent=solo?"Home":"Leave game";
