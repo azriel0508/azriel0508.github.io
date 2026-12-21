@@ -603,15 +603,17 @@ function renderHome(prefill,err){
   const sn=sel([[10,"10 questions"],[15,"15 questions"],[20,"20 questions"],[30,"30 questions"]],15);
   const st=sel([[15,"15 seconds"],[20,"20 seconds"],[30,"30 seconds"],[45,"45 seconds"]],30);
   const g2=mk("div","g2");g2.appendChild(fld("Lessons",sr));g2.appendChild(fld("Questions",sn));host.appendChild(g2);host.appendChild(fld("Time per question",st));
+  const hn=document.createElement("input");hn.type="text";hn.maxLength=16;hn.placeholder="Your name";hn.autocomplete="off";try{hn.value=LS.get("mq15-name")||"";}catch(e){}
+  host.appendChild(fld("Play too? Your name (leave empty to only host)",hn));
   const hm=mk("div","err");
   const hb=mk("button","btn alt","Create game");
-  hb.onclick=()=>{hb.disabled=true;hb.textContent="Creating...";hostGame(sr.value,+sn.value,+st.value).catch(e=>{hm.textContent=e.message;hb.disabled=false;hb.textContent="Create game";});};
+  hb.onclick=()=>{hb.disabled=true;hb.textContent="Creating...";if(hn.value.trim())LS.set("mq15-name",hn.value.trim());hostGame(sr.value,+sn.value,+st.value,hn.value.trim()).catch(e=>{hm.textContent=e.message;hb.disabled=false;hb.textContent="Create game";});};
   host.appendChild(hm);host.appendChild(hb);
   G.appendChild(host);
 }
 
 /* ----- host ----- */
-async function hostGame(range,n,dur){
+async function hostGame(range,n,dur,hname){
   await connectNet();
   let code=null;
   for(let tries=0;tries<6&&!code;tries++){
@@ -622,10 +624,12 @@ async function hostGame(range,n,dur){
   if(!code)throw new Error("Could not make a free code. Try again.");
   stopAll();
   H={gid:rid(8),code,deck:buildDeck(range,n),dur,players:{},answers:{},phase:"lobby",qi:-1,startAt:0,reveal:null};
+  if(hname){H.players.host={name:hname.slice(0,16),score:0};H.me="host";}
   netSub(NS+code+"/p/+");
   unsub=netOn((t,d)=>{
     if(!H||t.indexOf(NS+code+"/p/")!==0||!d||d.gid!==H.gid)return;
     const pid=t.slice((NS+code+"/p/").length);
+    if(pid==="host")return;
     if(d.join){if(!H.players[pid]){H.players[pid]={name:String(d.name||"Player").slice(0,16),score:0};hostPublish();hostRender();}}
     else if(H.phase==="q"&&d.qi===H.qi&&H.players[pid]&&!H.answers[pid]&&d.ans!==undefined){H.answers[pid]={ans:d.ans,at:Date.now()};hostRender();if(Object.keys(H.answers).length>=Object.keys(H.players).length)hostReveal();}
   });
@@ -666,6 +670,7 @@ function hostReveal(){
 function hostTimer(){const e=$("htimer");if(e)e.textContent=Math.max(0,Math.ceil((H.dur*1000-(Date.now()-H.startAt))/1000))+"s";}
 function hostRender(){
   if(!H)return;
+  const oldI=document.querySelector("#game input[type=text]");const keep=oldI&&!oldI.disabled?{v:oldI.value,f:document.activeElement===oldI}:null;
   clear(G);
   const card=mk("div","card");
   const url=location.origin+location.pathname+"?join="+H.code;
@@ -684,28 +689,61 @@ function hostRender(){
     const q=H.deck[H.qi];
     const top=mk("div","top");top.appendChild(mk("span",null,"Question "+(H.qi+1)+" of "+H.deck.length));const tm=mk("span","timer","");tm.id="htimer";top.appendChild(tm);card.appendChild(top);
     qBlock(q,card);
-    if(q.type==="mcq"){const o=mk("div","opts");q.opts.forEach((t,i)=>{const b=mk("div","opt");b.textContent="ABCD"[i]+".  "+t;o.appendChild(b);});card.appendChild(o);}
-    if(q.type==="tf")card.appendChild(mk("p","note","True or false?"));
-    if(q.type==="fib")card.appendChild(mk("p","note","Players type the missing word."));
+    if(H.me){
+      renderControls(card,q,H.answers.host?{ans:H.answers.host.ans}:null,ans=>{
+        if(!H||H.phase!=="q"||H.answers.host)return;
+        H.answers.host={ans,at:Date.now()};hostRender();
+        if(Object.keys(H.answers).length>=Object.keys(H.players).length)hostReveal();
+      },keep);
+    }else{
+      if(q.type==="mcq"){const o=mk("div","opts");q.opts.forEach((t,i)=>{const b=mk("div","opt");b.textContent="ABCD"[i]+".  "+t;o.appendChild(b);});card.appendChild(o);}
+      if(q.type==="tf")card.appendChild(mk("p","note","True or false?"));
+      if(q.type==="fib")card.appendChild(mk("p","note","Players type the missing word."));
+    }
     card.appendChild(mk("div","tag",Object.keys(H.answers).length+" of "+Object.keys(H.players).length+" answered"));
     const eb=mk("button","btn alt","Show answer now");eb.onclick=hostReveal;card.appendChild(eb);
   }else if(H.phase==="reveal"){
     const q=H.deck[H.qi],r=H.reveal;
+    if(H.me&&r.res.host){const mr=r.res.host;const fb=mk("div","fb "+(mr.ok?"ok":"bad"));fb.appendChild(mk("b","v",mr.none?"Too slow":mr.ok?"You got it":"Not quite"));fb.appendChild(mk("p",null,mr.ok?"+"+mr.pts+" points":"You scored 0 this round"));card.appendChild(fb);}
     card.appendChild(mk("div","tag","Answer"));
     card.appendChild(mk("div","big",r.answer));
     if(r.full)card.appendChild(mk("p","note",r.full+" ("+r.ref+")"));
     if(r.why)card.appendChild(mk("p","note",r.why+" ("+r.ref+")"));
     card.appendChild(mk("p",null,r.right+" right, "+r.wrong+" wrong, "+r.none+" no answer"));
     card.appendChild(mk("div","tag","Leaderboard"));
-    card.appendChild(lbBlock(hostLb(),null,8));
+    card.appendChild(lbBlock(hostLb(),H.me||null,8));
     const nb=mk("button","btn",r.last?"Final results":"Next question");nb.onclick=hostNext;card.appendChild(nb);
   }else{
     card.appendChild(mk("h2",null,"Final results"));
-    card.appendChild(lbBlock(hostLb(),null,30));
+    card.appendChild(lbBlock(hostLb(),H.me||null,30));
     const nb=mk("button","btn","Back to start");nb.onclick=()=>renderHome();card.appendChild(nb);
   }
   G.appendChild(card);
   if(H.phase==="q")hostTimer();
+}
+
+
+function renderControls(card,q,mine,send,keep){
+  const locked=mine!==null&&mine!==undefined;
+  if(q.type==="mcq"||q.type==="tf"){
+    const labels=q.type==="tf"?["True","False"]:q.opts;
+    const o=mk("div","opts");
+    labels.forEach((t,i)=>{
+      const b=mk("button","gopt");b.appendChild(mk("b",null,q.type==="tf"?(i?"F":"T"):"ABCD"[i]));b.appendChild(document.createTextNode(t));
+      if(locked){b.disabled=true;if(mine.ans===(q.type==="tf"?i===0:i))b.classList.add("pick");}
+      b.onclick=()=>send(q.type==="tf"?i===0:i);o.appendChild(b);});
+    card.appendChild(o);
+  }else{
+    const inp=document.createElement("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="none";inp.spellcheck=false;inp.placeholder="Type the missing word";inp.style.cssText="border:1px solid var(--ink);background:var(--paper);padding:10px 12px;min-height:50px;width:100%;font-size:1.15rem";
+    const go=mk("button","btn","Lock in answer");
+    if(locked){inp.value=String(mine.ans);inp.disabled=true;go.hidden=true;}
+    else if(keep&&keep.v)inp.value=keep.v;
+    const submit=()=>{const v=inp.value.trim();if(v)send(v);};
+    go.onclick=submit;inp.onkeydown=e=>{if(e.key==="Enter")submit();};
+    card.appendChild(inp);card.appendChild(go);
+    if(!locked&&!(keep&&!keep.f))setTimeout(()=>{try{inp.focus();}catch(e){}},50);
+  }
+  if(locked)card.appendChild(mk("p","note","Answer locked in. Waiting for the others."));
 }
 
 /* ----- player ----- */
@@ -752,25 +790,7 @@ function playerRender(){
     const q=S.q;
     const top=mk("div","top");top.appendChild(mk("span",null,"Question "+(S.qi+1)+" of "+S.total));const tm=mk("span","timer","");tm.id="ptimer";top.appendChild(tm);card.appendChild(top);
     qBlock(q,card);
-    const locked=P.mine!==null;
-    if(q.type==="mcq"||q.type==="tf"){
-      const labels=q.type==="tf"?["True","False"]:q.opts;
-      const o=mk("div","opts");
-      labels.forEach((t,i)=>{
-        const b=mk("button","gopt");b.appendChild(mk("b",null,q.type==="tf"?(i?"F":"T"):"ABCD"[i]));b.appendChild(document.createTextNode(t));
-        if(locked){b.disabled=true;if(P.mine.ans===(q.type==="tf"?i===0:i))b.classList.add("pick");}
-        b.onclick=()=>sendAnswer(q.type==="tf"?i===0:i);o.appendChild(b);});
-      card.appendChild(o);
-    }else{
-      const inp=document.createElement("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="none";inp.spellcheck=false;inp.placeholder="Type the missing word";inp.style.cssText="border:1px solid var(--ink);background:var(--paper);padding:10px 12px;min-height:50px;width:100%;font-size:1.15rem";
-      const go=mk("button","btn","Lock in answer");
-      if(locked){inp.value=String(P.mine.ans);inp.disabled=true;go.hidden=true;}
-      const submit=()=>{const v=inp.value.trim();if(v)sendAnswer(v);};
-      go.onclick=submit;inp.onkeydown=e=>{if(e.key==="Enter")submit();};
-      card.appendChild(inp);card.appendChild(go);
-      if(!locked)setTimeout(()=>{try{inp.focus();}catch(e){}},50);
-    }
-    if(locked)card.appendChild(mk("p","note","Answer locked in. Waiting for the others."));
+    renderControls(card,q,P.mine,sendAnswer,null);
   }else if(S.phase==="reveal"){
     const r=S.reveal,mineR=r.res&&r.res[P.pid];
     const ok=mineR&&mineR.ok;
