@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ministerial Lessons 1 to 15 Quiz and Game</title>
+<meta name="claude:search" content="Ministerial Lessons 1 to 15 for CWS teachers: a study area with fill in the blank, multiple choice and true or false, plus a live Kahoot style game where classmates join with a code, no login needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Work+Sans:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+
+:root{--paper:#f4efe4;--sheet:#fbf8f1;--ink:#201c17;--mute:#6b6254;--rule:#d8cfbd;--red:#8c2f1f;--redink:#fff8f2;--ok:#2d5a3a;--okbg:#e3ecdc;--bad:#9a2a1a;--badbg:#f3dcd4;--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Work Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#1a1713;--sheet:#221e19;--ink:#efe8da;--mute:#a79d8a;--rule:#3a342b;--red:#e08a73;--redink:#1a1713;--ok:#8fc29b;--okbg:#25362b;--bad:#f0a08c;--badbg:#3b2520;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.5 var(--serif);padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-direction:column;gap:10px}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lab{font:600 .8rem var(--sans);color:var(--mute);display:flex;align-items:center;gap:8px;letter-spacing:.04em;text-transform:uppercase}
+select{font:500 .95rem var(--sans);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);padding:8px 10px;min-height:40px;border-radius:2px;max-width:220px}
+h1{font:600 1.5rem/1.1 var(--serif);margin:0 0 10px}
+h2{font:600 1.35rem/1.15 var(--serif);margin:0}
+p{margin:0}.mute{color:var(--mute)}
+.tag,.top,.tab,.chip,.btn,.ref{font-family:var(--sans)}
+.tag{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.card{background:var(--sheet);border:1px solid var(--rule);padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.btn{border:2px solid var(--red);background:var(--red);color:var(--redink);padding:11px 18px;font-weight:600;font-size:.95rem;min-height:46px;border-radius:2px}
+.btn.alt{background:transparent;color:var(--red)}.btn:disabled{opacity:.5;cursor:default}
+input[type=text]{border:1px solid var(--ink);background:var(--paper);padding:10px 12px;min-height:48px;width:100%;font-size:1.15rem;border-radius:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--rule)}
+.tab{border:0;background:none;padding:6px 0 10px;font-size:.92rem;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px}
+.chip{border:1px solid var(--rule);background:transparent;padding:6px 11px;font-size:.84rem;font-weight:500;border-radius:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bar{height:3px;background:var(--rule)}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.top{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;font-weight:500;color:var(--mute)}
+.q{font:400 1.35rem/1.4 var(--serif);text-wrap:pretty}
+.ref{font-size:.8rem;font-weight:600;color:var(--red);letter-spacing:.03em}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink);margin:0 3px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;text-align:left;background:var(--paper);border:1px solid var(--rule);padding:14px;min-height:54px;width:100%;align-items:center;font-size:1.15rem;border-radius:0}
+.opt:hover:not(:disabled){background:var(--paper)}
+.opt.ok{background:var(--okbg);box-shadow:inset 4px 0 0 var(--ok)}.opt.bad{background:var(--badbg);box-shadow:inset 4px 0 0 var(--bad)}
+.fb{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-left:4px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
+.fb b.v{font:600 .85rem var(--sans);letter-spacing:.06em;text-transform:uppercase}.fb.ok b.v{color:var(--ok)}.fb.bad b.v{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.score{font:600 3.6rem/1 var(--serif)}
+.miss{border-top:1px solid var(--rule);padding-top:10px}
+.sheet h2{margin-top:6px}.sheet .it{padding:10px 0;border-top:1px solid var(--rule)}
+.sheet mark{background:none;color:var(--ok);font-weight:600;border-bottom:2px solid var(--ok)}
+.t{display:inline-block;padding:0 6px;font:600 .72rem var(--sans);letter-spacing:.05em;text-transform:uppercase;border:1px solid}.t.y{color:var(--ok)}.t.n{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.nav{display:flex;gap:0;border:1px solid var(--ink);align-self:flex-start}
+.nav button{border:0;background:transparent;padding:9px 18px;font:600 .92rem var(--sans);color:var(--ink)}
+.nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.code{font:600 4.2rem/1 var(--serif);letter-spacing:.18em;text-align:center;padding:6px 0}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--rule);padding:6px 12px;font:500 .9rem var(--sans);background:var(--paper)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font:600 .78rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.fld select,.fld input{font:500 1rem var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:10px 12px;min-height:46px;border-radius:2px;width:100%;max-width:none}
+.fld input.codein{font:600 1.6rem var(--serif);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.g2{grid-template-columns:1fr}}
+.gopt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border:2px solid var(--ink);padding:14px;min-height:58px;width:100%;font:400 1.1rem/1.3 var(--serif);border-radius:0}
+.gopt b{font:600 .85rem var(--sans);width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);flex:none}
+.gopt:hover:not(:disabled){background:var(--sheet)}
+.gopt.pick{background:var(--ink);color:var(--paper)}.gopt.pick b{background:var(--paper);color:var(--ink)}
+.gopt.ok{border-color:var(--ok);background:var(--okbg)}.gopt.bad{border-color:var(--bad);background:var(--badbg)}
+.gopt:disabled{cursor:default}
+.timer{font:600 2rem/1 var(--serif)}
+.lb{display:flex;flex-direction:column}
+.lb div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--rule);font:500 1rem var(--sans)}
+.lb div.me{font-weight:600;color:var(--red)}
+.lb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{font:600 1.6rem/1.2 var(--serif)}
+.err{color:var(--bad);font:500 .95rem var(--sans)}
+.note{font:400 .9rem/1.4 var(--sans);color:var(--mute)}
+.sharebox{font:500 .85rem var(--sans);word-break:break-all;background:var(--paper);border:1px dashed var(--rule);padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ministerial Lessons 1 to 15</h1>
+<div class="nav" id="nav"><button id="navStudy" aria-pressed="true">Study</button><button id="navPlay" aria-pressed="false">Play together</button></div>
+<section id="study">
+<header>
+  <div class="tabs" id="tabs"></div>
+  <div class="ctl">
+    <label class="lab">Lesson <span id="chips"></span></label>
+    <div class="sw" id="sw"><button class="chip" id="mtyped" aria-pressed="true">Type it</button><button class="chip" id="mchoice" aria-pressed="false">3 choices</button></div>
+  </div>
+</header>
+<div id="view" style="margin-top:14px"></div>
+</section>
+<section id="play" hidden><div id="game"></div></section>
+</main>
+<script>
+const FIB=[
+[1,"1 Corinthians 12:28 NKJV","And ____ has appointed these in the church: first apostles, second prophets, third teachers...",["god"]],
+[1,"1 Corinthians 12:28 NKJV","...first apostles, second prophets, third ____, after that miracles, then gifts of healings...",["teachers"]],
+[1,"2 Timothy 2:2 NKJV","...commit these to faithful ____ who will be able to teach others also.",["men"]],
+[1,"Colossians 1:25 Rotherham","Of which I have become a minister, according to the ____ of God which hath been given unto me to you-ward...",["administration"]],
+[1,"Colossians 1:25 Rotherham","...to fill up the ____ of God.",["word"]],
+[1,"Matthew 18:19 NKJV","...if two of you ____ on earth concerning anything that they ask, it will be done for them by My Father in heaven.",["agree"]],
+[1,"Ephesians 4:16 NKJV","...the whole body, joined and ____ together by what every joint supplies...",["knit"]],
+[1,"Ephesians 4:12 NKJV","...for the equipping of the saints for the work of ministry, for the ____ of the body of Christ.",["edifying"]],
+[1,"1 Corinthians 12:5 NKJV","There are differences of ____, but the same Lord.",["ministries"]],
+[1,"1 Corinthians 12:4 NKJV","There are diversities of ____, but the same Spirit.",["gifts"]],
+[2,"John 21:15 NKJV","...He said to him, \"Feed My ____.\"",["lambs"]],
+[2,"Webster's Third New Int'l Dictionary, p. 1266","A lamb is a young ____.",["sheep"]],
+[2,"Matthew 4:4 NKJV","...Man shall not live by ____ alone, but by every word that proceeds from the mouth of God.",["bread"]],
+[2,"1 Corinthians 14:26 NKJV","...Let all things be done for ____.",["edification"]],
+[2,"Proverbs 22:6 NKJV","Train up a ____ in the way he should go...",["child"]],
+[2,"Proverbs 22:6 NKJV","...And when he is old he will not ____ from it.",["depart"]],
+[2,"Ecclesiastes 12:1 NKJV","Remember now your ____ in the days of your youth, Before the difficult days come...",["creator"]],
+[2,"Lamentations 3:27 NKJV","It is good for a man to bear The ____ in his youth.",["yoke"]],
+[2,"Matthew 11:29 NKJV","Take My yoke upon you and ____ from Me, for I am gentle and lowly in heart...",["learn"]],
+[3,"Eng.-Tag. Dictionary, p. 1058","Teacher: to help to ____, make understand, show, how to do.",["learn"]],
+[3,"Romans 2:20 RSV","...a corrector of the foolish, a teacher of ____, having in the law the embodiment of knowledge and truth.",["children"]],
+[3,"Romans 2:20 RSV","...having in the law the embodiment of knowledge and ____.",["truth"]],
+[3,"Romans 2:21 RSV","...you then who teach others, will you not teach ____?",["yourself"]],
+[3,"Romans 2:21 RSV","While you preach against stealing, do you ____?",["steal"]],
+[3,"1 Corinthians 4:2 TEV","The one thing required of such servants is that they be ____ to their master.",["faithful"]],
+[3,"Ephesians 6:6-7 LB","...work hard and with ____ all the time, as though working for Christ, doing the will of God with all your hearts.",["gladness"]],
+[3,"Philippians 2:20 TEV","He is the only one who shares my feelings and who really ____ about you.",["cares"]],
+[3,"Philippians 2:22 TEV","...he and I, like a son and his father, have worked together for the sake of the ____.",["gospel"]],
+[3,"Hebrews 6:10 TEV","God is not ____. He will not forget the work you did...",["unfair"]],
+[3,"Hebrews 6:11 TEV","...keep up your ____ to the end, so that the things you hope for will come true.",["eagerness"]],
+[4,"John 10:12 NKJV","But a hireling, he who is not the ____, one who does not own the sheep, sees the wolf coming and leaves the sheep and flees...",["shepherd"]],
+[4,"John 10:12 NKJV","...sees the ____ coming and leaves the sheep and flees; and the wolf catches the sheep and scatters them.",["wolf"]],
+[4,"John 10:11 NKJV","I am the good shepherd. The good shepherd gives His ____ for the sheep.",["life"]],
+[4,"Philippians 2:20 NKJV","For I have no one ____, who will sincerely care for your state.",["like minded","likeminded"]],
+[4,"Philippians 2:17 NKJV","...if I am being poured out as a ____ offering on the sacrifice and service of your faith, I am glad and rejoice with you all.",["drink"]],
+[4,"John 21:16 NKJV","...He said to him, \"Tend My ____.\"",["sheep"]],
+[4,"Acts 20:28 TEV","So keep watch over yourselves and over all the ____ which the Holy Spirit has placed in your care.",["flock"]],
+[4,"Matthew 18:12 NKJV","...does he not leave the ____ and go to the mountains to seek the one that is straying?",["ninety nine","ninetynine","99"]],
+[4,"Galatians 6:1 TEV","...those of you who are spiritual should set him right; but you must do it in a ____ way.",["gentle"]],
+[4,"James 5:20 NKJV","...he who turns a sinner from the error of his way will save a ____ from death...",["soul"]],
+[4,"James 5:20 NKJV","...and cover a multitude of ____.",["sins"]],
+[5,"John 17:12 TEV","I protected them, and not one of them was ____, except the man who was bound to be lost.",["lost"]],
+[5,"John 6:39 NKJV","...that of all He has given Me I should ____ nothing, but should raise it up at the last day.",["lose"]],
+[5,"Luke 19:10 NKJV","...for the Son of Man has come to seek and to ____ that which was lost.",["save"]],
+[5,"Acts 20:17 NKJV","...he sent to Ephesus and called for the ____ of the church.",["elders"]],
+[5,"Acts 20:28 Lamsa","...to feed the church of Christ which he has purchased with his ____.",["blood"]],
+[5,"Acts 20:35 NKJV","...'It is more blessed to give than to ____.'",["receive"]],
+[5,"Acts 20:24 NKJV","...nor do I count my ____ dear to myself, so that I may finish my race with joy...",["life"]],
+[5,"1 Thessalonians 2:8 NKJV","...not only the gospel of God, but also our own lives, because you had become ____ to us.",["dear"]],
+[5,"2 Timothy 2:10 NKJV","Therefore I endure all things for the sake of the ____, that they also may obtain the salvation which is in Christ Jesus with eternal glory.",["elect"]],
+[5,"Philippians 1:20 NKJV","...Christ will be ____ in my body, whether by life or by death.",["magnified"]],
+[5,"Philippians 1:25 NKJV","...I shall remain and continue with you all for your progress and joy of ____.",["faith"]],
+[6,"1 Corinthians 12:6 NKJV","And there are diversities of activities, but it is the same God who works ____ in all.",["all"]],
+[6,"Ephesians 4:12 NKJV","...for the equipping of the ____ for the work of ministry, for the edifying of the body of Christ.",["saints"]],
+[6,"Ephesians 4:16 NKJV","...according to the effective working by which every part does its ____, causes growth of the body for the edifying of itself in love.",["share"]],
+[6,"Acts 20:24 NKJV","...so that I may finish my ____ with joy, and the ministry which I received from the Lord Jesus...",["race"]],
+[6,"2 Timothy 4:7 NKJV","I have fought the good ____, I have finished the race, I have kept the faith.",["fight"]],
+[6,"2 Timothy 4:8 NKJV","Finally, there is laid up for me the crown of ____, which the Lord, the righteous Judge, will give to me on that Day...",["righteousness"]],
+[6,"Revelation 2:10 NKJV","...Be faithful until ____, and I will give you the crown of life.",["death"]],
+[6,"Revelation 2:10 NKJV","...Be faithful until death, and I will give you the crown of ____.",["life"]],
+[7,"Exodus 3:5 NKJV","...Take your ____ off your feet, for the place where you stand is holy ground.",["sandals"]],
+[7,"Exodus 3:5 NKJV","...for the place where you stand is ____ ground.",["holy"]],
+[7,"Romans 10:15 NKJV","...How ____ are the feet of those who preach the gospel of peace, Who bring glad tidings of good things!",["beautiful"]],
+[7,"Proverbs 4:27 NKJV","Do not turn to the right or the left; Remove your ____ from evil.",["foot"]],
+[7,"Philippians 1:27 NKJV","Only let your ____ be worthy of the gospel of Christ...",["conduct"]],
+[7,"Ephesians 4:22 NKJV","...that you put off, concerning your former conduct, the old ____ which grows corrupt according to the deceitful lusts...",["man"]],
+[7,"Ephesians 4:23 NKJV","...and be renewed in the spirit of your ____.",["mind"]],
+[7,"Ephesians 4:24 NKJV","...and that you put on the new man which was created according to God, in true righteousness and ____.",["holiness"]],
+[7,"Philippians 2:8 NKJV","...He humbled Himself and became ____ to the point of death, even the death of the cross.",["obedient"]],
+[7,"Colossians 3:9 NKJV","Do not ____ to one another, since you have put off the old man with his deeds.",["lie"]],
+[7,"Colossians 3:10 NKJV","...and have put on the new man who is renewed in ____ according to the image of Him who created him.",["knowledge"]],
+[8,"Isaiah 52:11 NKJV","...Go out from the midst of her, Be ____, You who bear the vessels of the Lord.",["clean"]],
+[8,"2 Corinthians 7:1 NKJV","...let us cleanse ourselves from all ____ of the flesh and spirit, perfecting holiness in the fear of God.",["filthiness"]],
+[8,"Isaiah 1:16 NKJV","Wash yourselves, make yourselves clean; Put away the ____ of your doings from before My eyes.",["evil"]],
+[8,"Jeremiah 4:14 NKJV","O Jerusalem, wash your ____ from wickedness, That you may be saved.",["heart"]],
+[8,"Romans 2:21 NKJV","You, therefore, who teach another, do you not teach ____?",["yourself"]],
+[8,"Matthew 7:3 NKJV","And why do you look at the ____ in your brother's eye, but do not consider the plank in your own eye?",["speck"]],
+[8,"Matthew 7:5 NKJV","Hypocrite! First remove the ____ from your own eye, and then you will see clearly to remove the speck from your brother's eye.",["plank"]],
+[8,"Hebrews 10:22 NKJV","...let us draw near with a true heart in full ____ of faith...",["assurance"]],
+[8,"Isaiah 55:7 NKJV","...Let him return to the Lord, And He will have ____ on him...",["mercy"]],
+[8,"Isaiah 55:7 NKJV","...And to our God, For He will abundantly ____.",["pardon"]],
+[9,"1 Samuel 16:7 NKJV","...for man looks at the outward appearance, but the Lord looks at the ____.",["heart"]],
+[9,"Jeremiah 17:10 NKJV","I, the Lord, search the heart, I test the ____, Even to give every man according to his ways.",["mind"]],
+[9,"Acts 8:19 NKJV","...saying, \"Give me this ____ also, that anyone on whom I lay hands may receive the Holy Spirit.\"",["power"]],
+[9,"Acts 8:20 NKJV","...Your money perish with you, because you thought that the gift of God could be purchased with ____!",["money"]],
+[9,"Acts 8:21 NKJV","You have neither part nor portion in this matter, for your ____ is not right in the sight of God.",["heart"]],
+[9,"Job 14:4 NKJV","Who can bring a ____ thing out of an unclean? No one!",["clean"]],
+[9,"1 Chronicles 28:9 NKJV","...know the God of your father, and serve Him with a ____ heart and with a willing mind...",["loyal"]],
+[9,"1 Chronicles 28:9 NKJV","If you seek Him, He will be found by you; but if you ____ Him, He will cast you off forever.",["forsake"]],
+[9,"1 Kings 8:61 NKJV","Let your heart therefore be loyal to the Lord our God, to walk in His statutes and keep His ____.",["commandments"]],
+[9,"Acts 8:22 NKJV","____ therefore of this your wickedness, and pray God if perhaps the thought of your heart may be forgiven you.",["repent"]],
+[9,"Acts 8:24 NKJV","Then Simon answered and said, \"____ to the Lord for me, that none of the things which you have spoken may come upon me.\"",["pray"]],
+[10,"1 Corinthians 4:2 NKJV","Moreover it is required in stewards that one be found ____.",["faithful"]],
+[10,"Hebrews 3:2 NKJV","...who was faithful to Him who ____ Him, as Moses also was faithful in all His house.",["appointed"]],
+[10,"1 Corinthians 12:28 NKJV","And ____ has appointed these in the church: first apostles, second prophets, third teachers...",["god"]],
+[10,"1 Corinthians 12:28 NKJV","...first apostles, second prophets, third ____, after that miracles, then gifts of healings...",["teachers"]],
+[10,"2 Timothy 2:2 NKJV","...commit these to faithful ____ who will be able to teach others also.",["men"]],
+[10,"Colossians 1:25 NKJV","...I became a minister according to the ____ from God which was given to me for you...",["stewardship"]],
+[10,"Matthew 25:21 NKJV","...you were faithful over a few things, I will make you ruler over ____ things. Enter into the joy of your lord.",["many"]],
+[10,"Matthew 25:28 NKJV","So take the ____ from him, and give it to him who has ten talents.",["talent"]],
+[10,"Matthew 25:30 NKJV","And cast the unprofitable servant into the outer ____. There will be weeping and gnashing of teeth.",["darkness"]],
+[10,"Philippians 2:8 NKJV","...He humbled Himself and became ____ to the point of death, even the death of the cross.",["obedient"]],
+[10,"Philippians 2:5 NKJV","Let this ____ be in you which was also in Christ Jesus.",["mind"]],
+[10,"1 Peter 2:21 NKJV","...Christ also suffered for us, leaving us an ____, that you should follow His steps.",["example"]],
+[11,"Matthew 11:29 NKJV","Take My yoke upon you and ____ from Me, for I am gentle and lowly in heart, and you will find rest for your souls.",["learn"]],
+[11,"Matthew 11:29 NKJV","...for I am gentle and ____ in heart, and you will find rest for your souls.",["lowly"]],
+[11,"John 3:2 NKJV","...Rabbi, we know that You are a teacher come from ____...",["god"]],
+[11,"John 7:16 NKJV","Jesus answered them and said, \"My doctrine is not Mine, but His who ____ Me.\"",["sent"]],
+[11,"Matthew 7:29 NKJV","...for He taught them as one having ____, and not as the scribes.",["authority"]],
+[11,"Ephesians 4:22 NKJV","...that you put off, concerning your former conduct, the old man which grows ____ according to the deceitful lusts.",["corrupt"]],
+[11,"Ephesians 4:23 NKJV","...and be renewed in the spirit of your ____.",["mind"]],
+[11,"Ephesians 4:24 NKJV","...and that you put on the new man which was created according to God, in true righteousness and ____.",["holiness"]],
+[11,"2 Corinthians 5:17 NKJV","Therefore, if anyone is in Christ, he is a new ____; old things have passed away; behold, all things have become new.",["creation"]],
+[11,"John 3:3 NKJV","...unless one is born ____, he cannot see the kingdom of God.",["again"]],
+[11,"John 3:5 NKJV","...unless one is born of ____ and the Spirit, he cannot enter the kingdom of God.",["water"]],
+[11,"1 Peter 1:23 NKJV","...having been born again, not of corruptible seed but incorruptible, through the ____ of God which lives and abides forever.",["word"]],
+[11,"Leviticus 21:6 NKJV","They shall be ____ to their God and not profane the name of their God...",["holy"]],
+[11,"1 Peter 1:15 NKJV","...but as He who ____ you is holy, you also be holy in all your conduct.",["called"]],
+[12,"Proverbs 4:5 NKJV","Get wisdom! Get ____! Do not forget, nor turn away from the words of my mouth.",["understanding"]],
+[12,"Proverbs 4:6 NKJV","Do not forsake her, and she will ____ you; Love her, and she will keep you.",["preserve"]],
+[12,"Webster's Third New International Dictionary","Assiduous: given to study; assiduous in the pursuit of ____.",["learning"]],
+[12,"2 Corinthians 8:11 TEV","On with it, then, and finish the job! Be as ____ to finish it as you were to plan it, and do it with what you now have.",["eager"]],
+[12,"Ecclesiastes 9:10 NIV","Whatever your hand finds to do, do it with all your ____...",["might"]],
+[12,"Ecclesiastes 9:10 NIV","...for in the realm of the ____, where you are going, there is neither working nor planning nor knowledge nor wisdom.",["dead"]],
+[12,"1 Timothy 4:15 NIV","Be diligent in these matters; give yourself ____ to them, so that everyone may see your progress.",["wholly"]],
+[12,"1 Timothy 4:15 NAS","Take pains with these things; be ____ in them so that your progress may be evident to all.",["absorbed"]],
+[12,"Joshua 11:15 NKJV","...so Moses commanded Joshua, and so Joshua did. He left nothing ____ of all that the Lord had commanded Moses.",["undone"]],
+[12,"Proverbs 4:8 TEV","Love wisdom, and she will make you ____.",["great"]],
+[12,"Proverbs 4:8-9 TEV","Embrace her, and she will bring you ____. She will be your crowning glory.",["honor","honour"]],
+[13,"1 John 2:14 TEV","...I write to you, young people, because you are ____; the word of God lives in you...",["strong"]],
+[13,"1 John 2:14 TEV","...the word of God lives in you, and you have ____ the Evil One.",["defeated"]],
+[13,"1 John 2:14 LB","...you young men who are strong with God's Word in your hearts, and have won your struggle against ____.",["satan"]],
+[13,"John 15:10 NKJV","If you keep My ____, you will abide in My love, just as I have kept My Father's commandments and abide in His love.",["commandments"]],
+[13,"John 14:23 NKJV","...If anyone loves Me, he will keep My ____; and My Father will love him...",["word"]],
+[13,"1 Timothy 1:12 NKJV","...because He counted me ____, putting me into the ministry.",["faithful"]],
+[13,"Ephesians 3:16 NKJV","...to be strengthened with might through His Spirit in the inner ____.",["man"]],
+[13,"James 1:22 NKJV","But be ____ of the word, and not hearers only, deceiving yourselves.",["doers"]],
+[13,"2 Timothy 2:22 NIV","Flee the evil desires of ____ and pursue righteousness, faith, love and peace...",["youth"]],
+[13,"1 Corinthians 15:33 TEV","Do not be fooled. \"Bad ____ ruin good character.\"",["companions"]],
+[13,"Proverbs 23:19 NIV","Listen, my son, and be wise, and set your heart on the right ____.",["path"]],
+[13,"Proverbs 10:5 NIV","He who gathers crops in ____ is a prudent son, but he who sleeps during harvest is a disgraceful son.",["summer"]],
+[13,"Ephesians 5:16 LB","...Don't be fools; be wise: make the most of every ____ you have for doing good.",["opportunity"]],
+[14,"Ephesians 4:23 TEV","Your hearts and minds must be made completely ____, and you must put on the new self...",["new"]],
+[14,"Ephesians 4:22 TEV","So get rid of your old ____, which made you live as you used to...",["self"]],
+[14,"Matthew 11:29 TEV","...learn from me, because I am gentle and ____ in spirit; and you will find rest.",["humble"]],
+[14,"1 Peter 2:21 TEV","...Christ himself suffered for you and left you an ____, so that you would follow in his steps.",["example"]],
+[14,"Philippians 2:8 NKJV","...He humbled Himself and became ____ to the point of death, even the death of the cross.",["obedient"]],
+[14,"Isaiah 48:18 TEV","If only you had ____ to my commands! Then blessings would have flowed for you like a stream that never goes dry.",["listened"]],
+[14,"Isaiah 48:18 TEV","Victory would have come to you like the ____ that roll on the shore.",["waves"]],
+[14,"Proverbs 5:12 NIV","...You will say, \"How I hated ____! How my heart spurned correction!\"",["discipline"]],
+[14,"Proverbs 5:13 NIV","I would not obey my ____ or turn my ear to my instructors.",["teachers"]],
+[14,"Isaiah 48:17 TEV","...I am the Lord your God, the one who wants to teach you for your own ____ and direct you in the way you should go.",["good"]],
+[15,"Titus 2:7 GNT","In all things you yourself must be an example of good ____. Be sincere and serious in your teaching.",["behavior","behaviour"]],
+[15,"1 Peter 5:2 NKJV","Shepherd the flock of God which is among you, serving as overseers, not by compulsion but ____...",["willingly"]],
+[15,"1 Peter 5:3 NKJV","...nor as being ____ over those entrusted to you, but being examples to the flock.",["lords"]],
+[15,"1 Timothy 4:12 NKJV","Let no one despise your ____, but be an example to the believers in word, in conduct, in love, in spirit, in faith, in purity.",["youth"]],
+[15,"1 Timothy 4:12 NKJV","...be an example to the believers in word, in conduct, in love, in spirit, in ____, in purity.",["faith"]],
+[15,"Titus 2:7 NKJV","...in doctrine showing ____, reverence, incorruptibility, sound speech that cannot be condemned...",["integrity"]],
+[15,"Titus 2:8 NKJV","...incorruptibility, sound ____ that cannot be condemned, that one who is an opponent may be ashamed...",["speech"]],
+[15,"Romans 2:19 TEV","...you are sure that you are a guide for the blind, a light for those who are in ____.",["darkness"]],
+[15,"Romans 2:21 TEV","You teach others, why don't you teach ____?",["yourself"]],
+[15,"1 Corinthians 9:27 TEV","I ____ my body with blows and bring it under complete control...",["harden"]],
+[15,"1 Corinthians 9:27 TEV","...to keep myself from being ____ after having called others to the contest.",["disqualified"]],
+[15,"1 Timothy 4:16 TEV","Watch yourself and watch your ____. Keep on doing these things, because if you do, you will save both yourself and those who hear you.",["teaching"]]
+];
+const TF=[
+[1,"There are teachers inside the church because God appointed them.",true,"1 Corinthians 12:28","God has appointed teachers in the church."],
+[1,"God appoints officers through the Church Administration.",true,"2 Timothy 2:2","What is committed to faithful men is passed on this way."],
+[1,"The Church Administration given to the minister entrusted to oversee the church belongs to God.",true,"Colossians 1:25","It is the administration of God."],
+[1,"That which is agreed upon by the Administration will be done by God.",true,"Matthew 18:19","If two agree on earth, it will be done for them by the Father."],
+[1,"The work being accomplished by the different church officers is their own work.",false,"1 Corinthians 12:4-6","It is God's work."],
+[1,"He who does the work entrusted to him carelessly will be cursed.",true,"Jeremiah 48:10","The lesson says he will be cursed."],
+[1,"Each part of the church should work apart from the others for its own work.",false,"Ephesians 4:16","Every part should be joined and knit together."],
+[1,"The work of each officer is for the edifying and perfection of the body of Christ.",true,"Ephesians 4:11-12","That is the purpose of the work."],
+[2,"Jesus commanded Peter to feed His lambs, and a lamb is a young sheep.",true,"John 21:15","Webster says a lamb is a young sheep."],
+[2,"The food that should be fed to the young children of the brethren is God's words.",true,"Matthew 4:4","Man lives by every word of God."],
+[2,"Children should be fed only physical food and not God's words.",false,"Matthew 4:4","They need every word that proceeds from God's mouth."],
+[2,"Children are fed God's words in the gatherings or worship services through teachers.",true,"1 Corinthians 14:26; 12:28","Let all things be done for edification."],
+[2,"We should wait until they are old before we teach the children.",false,"Proverbs 22:6","Train up a child, so that when he is old he will not depart."],
+[2,"Training a child means that when he is old he will not depart from it.",true,"Proverbs 22:6","That is why we teach them while young."],
+[2,"We teach the young to remember their Creator before the difficult days come.",true,"Ecclesiastes 12:1","In the days of your youth."],
+[2,"Training the youth to hold an office while still young is good because it is good to bear the yoke in youth.",true,"Lamentations 3:27","It is good for a man."],
+[2,"Taking Christ's yoke is a duty or responsibility.",true,"Matthew 11:29","Take My yoke upon you and learn from Me."],
+[3,"A teacher is one who helps to learn, makes understand and shows how to do.",true,"Eng.-Tag. Dictionary, p. 1058","This is the lesson's definition."],
+[3,"Being a teacher is one of the duties placed by God in the church.",true,"1 Corinthians 12:27-28","God has placed teachers in the church."],
+[3,"There are teachers of children.",true,"Romans 2:20","A teacher of children."],
+[3,"CWS teachers should teach the law and truth.",true,"Romans 2:20","Having in the law the embodiment of knowledge and truth."],
+[3,"A teacher who teaches others does not need to teach himself.",false,"Romans 2:19-23","Will you not teach yourself?"],
+[3,"The one thing required of servants is that they be faithful.",true,"1 Corinthians 4:1-2","Faithful to their master."],
+[3,"A truly faithful servant works hard only when the master is watching.",false,"Ephesians 6:6-7","He works wholeheartedly and with gladness all the time."],
+[3,"Timothy is an example of faithful service, working with Paul like a son with his father for the gospel.",true,"Philippians 2:19-22","He proved his worth."],
+[3,"God will forget the work done for Him by faithful teachers.",false,"Hebrews 6:10-11","God is not unfair and will not forget."],
+[4,"A hireling cares about the sheep and stays when the wolf comes.",false,"John 10:12-13","He does not care about the sheep and flees."],
+[4,"The hireling leaves the sheep and flees, and the wolf catches and scatters them.",true,"John 10:12","This is the overseer who does not care for the church."],
+[4,"We should imitate Christ, who gave His life for the sheep.",true,"John 10:11","The good shepherd gives His life."],
+[4,"Paul offered himself in service to the brethren.",true,"Philippians 2:17, 19-20","Poured out as a drink offering."],
+[4,"What Jesus seeks in those who love Him is to feed and tend His sheep.",true,"John 21:15-17","Feed My lambs, tend My sheep."],
+[4,"If one sheep goes astray, the shepherd should forget it and care for the ninety-nine.",false,"Matthew 18:12-13","He goes and seeks the one that is straying."],
+[4,"Someone caught in wrongdoing should be set right in a gentle way.",true,"Galatians 6:1","By those who are spiritual."],
+[4,"Turning a sinner from the error of his way saves a soul from death and covers a multitude of sins.",true,"James 5:19-20","This is the result of bringing him back."],
+[5,"Christ protected the church so that none was lost except the one bound to be lost.",true,"John 17:12","He kept them safe."],
+[5,"It was the Father's will that Christ should lose nothing of all that was given to Him.",true,"John 6:39","He would raise it up at the last day."],
+[5,"Christ came to seek and to save that which was lost.",true,"Luke 19:10","He leaves the ninety-nine to seek the one."],
+[5,"Paul called the elders of the church of Ephesus and told them to take heed to all the flock and feed the church.",true,"Acts 20:17, 28","They are the elders or bishops."],
+[5,"Paul led by example, saying it is more blessed to receive than to give.",false,"Acts 20:35","It is more blessed to give than to receive."],
+[5,"Paul counted his own life more dear than finishing his race and ministry.",false,"Acts 20:24","He did not count his life dear to himself."],
+[5,"Paul was willing to sacrifice because the Church was dear to him and so they may obtain salvation.",true,"1 Thessalonians 2:8; 2 Timothy 2:10","He endured all things for the elect."],
+[5,"The end result of the sacrifices of overseers is their own salvation, with Christ magnified in their body by life or death.",true,"Philippians 1:19-20","Their deliverance."],
+[5,"Paul chose to remain so that the Church would continue to progress.",true,"Philippians 1:22-25","Remaining was more needful for them."],
+[6,"All duties in the church are important because they were appointed by God.",true,"1 Corinthians 12:28","God has appointed them."],
+[6,"There are diversities of activities, but it is the same God who works all in all.",true,"1 Corinthians 12:4-6","Same Spirit, same Lord, same God."],
+[6,"God appointed different offices for the edifying of the body of Christ.",true,"Ephesians 4:11-12","For the equipping of the saints."],
+[6,"The whole body is joined and knit together when every part does its share.",true,"Ephesians 4:16","This causes growth of the body."],
+[6,"We should value our duty the way Jesus valued His, who gave His life for the sheep.",true,"John 10:11","The good shepherd."],
+[6,"Paul valued his duty more than his own life.",true,"Acts 20:24","He did not count his life dear to himself."],
+[6,"He valued his duty so much because those who finish the race will receive a crown.",true,"2 Timothy 4:6-8","The crown of righteousness."],
+[6,"We should be faithful until death, and God will give the crown of life.",true,"Revelation 2:10","Do not fear."],
+[6,"Some duties in the church are unimportant because only the apostles matter.",false,"1 Corinthians 12:28","All were appointed by God, so all are important."],
+[7,"God commanded Moses to take off his sandals because the place where he stood was holy ground.",true,"Exodus 3:3-5","Moses was called from the burning bush."],
+[7,"The duty of a CWS teacher is holy because it comes from God.",true,"Exodus 3:5","The lesson links holy ground to the teacher's duty."],
+[7,"Those who bear God's words take off their sandals because their feet are beautiful and they must remove their foot from evil.",true,"Romans 10:15; Proverbs 4:26-27","They are sent to preach."],
+[7,"Christians should live in a manner worthy of the gospel of Christ.",true,"Philippians 1:27","Let your conduct be worthy."],
+[7,"We should keep our former conduct and add the new man on top of it.",false,"Ephesians 4:22-24","We put off the former conduct, the old man."],
+[7,"We should be renewed in the spirit of our mind.",true,"Ephesians 4:23","This is part of renewing our lives."],
+[7,"The mind of Christ is obedient even to the point of death on the cross.",true,"Philippians 2:5-8","Let this mind be in you."],
+[7,"We should put off the old man and put on the new man.",true,"Colossians 3:9-10","The new man is renewed in knowledge."],
+[7,"Moses was told to come closer to the burning bush with his sandals on.",false,"Exodus 3:5","He was told not to draw near and to take off his sandals."],
+[8,"Those who bear the vessels of the Lord must be clean.",true,"Isaiah 52:11","Touch no unclean thing."],
+[8,"We should cleanse ourselves from all filthiness of both the flesh and the spirit.",true,"2 Corinthians 7:1","Perfecting holiness in the fear of God."],
+[8,"Cleansing ourselves includes putting away evil doings and washing the heart from evil thoughts.",true,"Isaiah 1:16; Jeremiah 4:14","This is the filthiness of flesh and spirit."],
+[8,"Those who are not clean have no right to teach others.",true,"Romans 2:19-23","Do you not teach yourself?"],
+[8,"A teacher may correct others first and deal with his own faults later.",false,"Matthew 7:3-5","First remove the plank from your own eye."],
+[8,"One who wants to remove the speck from his brother's eye must first remove the plank from his own.",true,"Matthew 7:5","Otherwise he is a hypocrite."],
+[8,"Those who aspire to be teachers renew their mind and conduct by drawing near with a true heart in full assurance of faith.",true,"Hebrews 10:22","The lesson's answer to part III."],
+[8,"God will have mercy on the wicked who forsake their way and thoughts and return to Him.",true,"Isaiah 55:7","He will abundantly pardon."],
+[8,"Being clean is only about outward actions and does not include thoughts.",false,"Jeremiah 4:14","Evil thoughts must be removed too."],
+[9,"God chooses those who will serve Him by their outward appearance and physical stature.",false,"1 Samuel 16:7","The Lord does not see as man sees. Man looks at the outward appearance, but the Lord looks at the heart."],
+[9,"The Lord searches the heart and tests the mind, giving every man according to his ways and the fruit of his doings.",true,"Jeremiah 17:10","Our ways can be seen in our heart, which is why God looks there."],
+[9,"Simon could receive the gift of God by paying money for it.",false,"Acts 8:18-20","Peter said the gift of God cannot be purchased with money."],
+[9,"Those whose hearts are not right have no part or portion in God's work.",true,"Acts 8:21","Their heart is not right in the sight of God."],
+[9,"A clean thing can come out of an unclean one, so a wrong heart will still produce a clean service.",false,"Job 14:4","Who can bring a clean thing out of an unclean? No one."],
+[9,"A loyal heart is needed both to serve God and to keep His commandments.",true,"1 Chronicles 28:9; 1 Kings 8:61","Loyal heart to serve Him, and loyal heart to keep His commandments."],
+[9,"If our hearts were not right in the beginning, there is nothing we can do about it.",false,"Acts 8:21-22","We should repent and pray that the thought of our heart may be forgiven."],
+[9,"After Peter's rebuke, Simon asked the apostles to pray to the Lord for him.",true,"Acts 8:24","Simon asked for prayer so none of the things spoken would come upon him."],
+[10,"Those entrusted with responsibilities in the church must be found faithful.",true,"1 Corinthians 4:2","It is required in stewards that one be found faithful."],
+[10,"Teachers in the church were appointed by men alone, apart from God.",false,"1 Corinthians 12:28","God has appointed teachers in the church."],
+[10,"The administration or stewardship of the church comes from God.",true,"Colossians 1:25","Paul became a minister according to the stewardship from God."],
+[10,"Teachers are appointed through the Church Administration, as what is heard is committed to faithful men who can teach others.",true,"2 Timothy 2:2","Committing the teaching to faithful men is how the work is passed on."],
+[10,"We are expected to be faithful only over the many things given to us, not over the few.",false,"Matthew 25:21-23","The same words, good and faithful servant, were said to the one faithful over a few things."],
+[10,"The servant who received five talents gained five more, and was called good and faithful.",true,"Matthew 25:20-21","He was faithful over a few things and was made ruler over many."],
+[10,"The unprofitable servant kept what was entrusted to him and entered the joy of his lord.",false,"Matthew 25:28, 30","His talent was taken away and he was cast into the outer darkness."],
+[10,"Our faithfulness to what is entrusted to us should follow Jesus, who was obedient to the point of death and left us an example.",true,"Philippians 2:5, 8; 1 Peter 2:21","Let this mind be in you which was also in Christ Jesus."],
+[11,"Members of the church, especially those aspiring to be teachers, should learn from Christ.",true,"Matthew 11:29","Take My yoke upon you and learn from Me."],
+[11,"Jesus said that His doctrine was His own and did not come from the One who sent Him.",false,"John 7:16","His doctrine is not His, but His who sent Him."],
+[11,"Jesus taught as one having authority, and not as the scribes.",true,"Matthew 7:28-29","The people were astonished at His teaching."],
+[11,"Those who have been taught by Christ keep their former conduct and the old man.",false,"Ephesians 4:21-22","They put off the old man and are renewed in the spirit of their mind."],
+[11,"If anyone is in Christ, he is a new creation, and old things have passed away.",true,"2 Corinthians 5:17","All things have become new."],
+[11,"To become a new creation, one must be born again, born of water and the Spirit.",true,"John 3:3, 5","Unless one is born of water and the Spirit, he cannot enter the kingdom of God."],
+[11,"We are born again through corruptible seed.",false,"1 Peter 1:23","It is through the incorruptible word of God which lives and abides forever."],
+[11,"Renewal of life is important to a teacher because he officiates in the worship service and the One who called us is holy.",true,"Leviticus 21:6; 1 Peter 1:15-16","Be holy, for I am holy."],
+[12,"God's teaching concerning wisdom and understanding is to get them and not forsake them.",true,"Proverbs 4:5-6","Love her, and she will keep you."],
+[12,"To be assiduous in studies means to study only when it is convenient.",false,"W.T.N.I.D.","Assiduous means constant, persistent and energetic, with unremitting attention."],
+[12,"The eagerness we have at the beginning should be maintained until the end.",true,"2 Corinthians 8:11","Be as eager to finish it as you were to plan it."],
+[12,"Eagerness means strong and urgent interest, desire, ardor and enthusiasm.",true,"W.T.N.I.D.","This is the dictionary meaning the lesson gives."],
+[12,"Whatever our hand finds to do, we should do it with only part of our effort for now.",false,"Ecclesiastes 9:10","Do it with all your might."],
+[12,"We should give ourselves wholly to the work and be absorbed in it so our progress is seen by all.",true,"1 Timothy 4:15","Be diligent, take pains, be absorbed."],
+[12,"Joshua is a good example of dedication because he left nothing undone of all the Lord commanded Moses.",true,"Joshua 11:15","He did exactly as Moses commanded."],
+[12,"Wisdom that is loved and embraced brings greatness, honor and a crowning glory.",true,"Proverbs 4:8-9","This is the reward of loving wisdom."],
+[13,"The saying that the youth are the fragile part of society should also be true inside the true Church.",false,"1 John 2:14","The young are strong because the word of God lives in them."],
+[13,"Young people are strong and have defeated the Evil One because the word of God lives in them.",true,"1 John 2:14","Strength comes from God's word in their hearts."],
+[13,"We abide in Christ's love by keeping His commandments.",true,"John 15:10","Just as He kept His Father's commandments."],
+[13,"If anyone loves Christ and keeps His word, the Father and Christ will make their home with him.",true,"John 14:23","God dwells with those who keep His word."],
+[13,"Those who are only hearers of the word, and not doers, will be blessed in what they do.",false,"James 1:22-25","The blessing is for the doer of the work, not the forgetful hearer."],
+[13,"We should flee the evil desires of youth and pursue righteousness, faith, love and peace.",true,"2 Timothy 2:22","Do it together with those who call on the Lord out of a pure heart."],
+[13,"Bad companions can ruin good character.",true,"1 Corinthians 15:33","Do not be fooled."],
+[13,"The wise prepare for the future by gathering in summer, instead of sleeping during harvest.",true,"Proverbs 10:5","He who sleeps during harvest is a disgraceful son."],
+[13,"Making the most of every opportunity means we may put off doing good until later.",false,"Ephesians 5:15-16","Make the most of every opportunity for doing good."],
+[14,"One who is studying to become a teacher must make sure his mind is made completely new.",true,"Ephesians 4:20-24","He puts off the old self and puts on the new self."],
+[14,"Those who have learned from Jesus are proud and demanding.",false,"Matthew 11:28-29","They learn to be gentle and humble."],
+[14,"Jesus left us an example so that we would follow in His steps.",true,"1 Peter 2:21","He suffered for us."],
+[14,"Jesus taught humility by humbling Himself and being obedient to the point of death.",true,"Philippians 2:5, 8","Let this mind be in you which was also in Christ Jesus."],
+[14,"Israel's disappointments came because they listened to God's commands.",false,"Isaiah 48:18","If only they had listened, blessings and victory would have come."],
+[14,"If Israel had listened, blessings would have flowed like a stream that never goes dry.",true,"Isaiah 48:18","Victory would have come like the waves on the shore."],
+[14,"The man in Proverbs 5 groans at the end of his life because he hated discipline and would not obey his teachers.",true,"Proverbs 5:11-13","He spurned correction and did not listen to his instructors."],
+[14,"To succeed and progress we need God's teachings and direction, because He teaches us for our own good.",true,"Isaiah 48:17","He directs us in the way we should go."],
+[15,"God teaches that leaders should be good examples.",true,"Titus 2:7","In all things be an example of good behavior."],
+[15,"Leaders should rule as lords over those entrusted to them.",false,"1 Peter 5:2-3","They should be examples to the flock, serving willingly and not by compulsion."],
+[15,"Leaders should be examples in word, in conduct, in love, in faith and in purity.",true,"1 Timothy 4:12","Let no one despise your youth."],
+[15,"Sound speech that cannot be condemned puts an opponent to shame, since he has nothing evil to say.",true,"Titus 2:7-8","This comes with showing integrity in doctrine."],
+[15,"Teachers are expected to be good examples because they have the right to guide, instruct and teach the church.",true,"Romans 2:18-20","They are a guide for the blind and a teacher for the ignorant."],
+[15,"Romans 2:21-22 teaches that those who teach others do not need to teach themselves.",false,"Romans 2:21-24","It asks why those who teach others do not teach themselves, and warns that God's name is shamed."],
+[15,"Paul hardened his body and brought it under control so he would not be disqualified after calling others to the contest.",true,"1 Corinthians 9:27","Disciplining ourselves is one effective way to be an example."],
+[15,"Being an example is optional and has nothing to do with our progress or salvation.",false,"1 Timothy 4:12, 15-16","Watch yourself and your teaching, and you will save both yourself and those who hear you."]
+];
+const LESSONS={1:"Teaching Is a Duty From God",2:"Caring for the Children",3:"Teachings for CWS Teachers",4:"Love and Care for the Church",5:"Aim of the Administration",6:"All Duties Are Important",7:"Commands to Those Called",8:"Commands to Bearers of His Name",9:"What God Looks For",10:"Faithful Servants",11:"Learn From Christ",12:"Meaningful Studies",13:"Strong Youth",14:"A Teacher's Mindset",15:"Leading By Example"};
+const $=id=>document.getElementById(id);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const ITEMS=FIB.map((f,i)=>({id:"f"+i,type:"fib",l:f[0],ref:f[1],text:f[2],ans:f[3]})).concat(TF.map((t,i)=>({id:"t"+i,type:"tf",l:t[0],text:t[1],val:t[2],ref:t[3],why:t[4]})));
+const byId={};ITEMS.forEach(x=>byId[x.id]=x);
+let misses=new Set();try{misses=new Set(JSON.parse(LS.get("mini15-misses")||"[]"));}catch(e){}
+const saveMiss=()=>LS.set("mini15-misses",JSON.stringify([...misses]));
+let mode=LS.get("mini15-mode")||"fib";if(mode!=="fib"&&mode!=="tf"&&mode!=="all")mode="fib";let lesson=0,choices=LS.get("mini15-choices")==="1";//,choices=LS.get("mini15-choices")==="1";
+let run=null;
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function pool(){return ITEMS.filter(x=>(mode==="fib"?x.type==="fib":mode==="tf"?x.type==="tf":true)&&(!lesson||x.l===lesson));}
+function drawChrome(){
+  const tabs=$("tabs");tabs.replaceChildren();
+  [["fib","Fill in the blank"],["tf","True or false"],["all","Mixed"]].forEach(([k,t])=>{const b=el("button","tab",t);b.setAttribute("aria-pressed",mode===k);b.onclick=()=>{mode=k;LS.set("mini15-mode",k);run=null;drawChrome();start();};tabs.appendChild(b);});
+  const chips=$("chips");chips.replaceChildren();
+  const sel=document.createElement("select");sel.setAttribute("aria-label","Lesson");
+  [[0,"All lessons"]].concat(Object.keys(LESSONS).map(k=>[+k,"L"+k+" "+LESSONS[k]])).forEach(([k,t])=>{const o=document.createElement("option");o.value=k;o.textContent=t;if(lesson===k)o.selected=true;sel.appendChild(o);});
+  sel.onchange=()=>{lesson=+sel.value;run=null;start();};chips.appendChild(sel);
+  $("sw").hidden=mode==="tf";
+  $("mtyped").setAttribute("aria-pressed",!choices);$("mchoice").setAttribute("aria-pressed",choices);
+}
+$("mtyped").onclick=()=>{choices=false;LS.set("mini15-choices","0");drawChrome();if(run&&!run.done_)start();};
+$("mchoice").onclick=()=>{choices=true;LS.set("mini15-choices","1");drawChrome();if(run&&!run.done_)start();};
+
+function start(ids){
+  const items=ids?ids.map(i=>byId[i]):pool();
+  run={queue:shuffle(items).map(x=>x.id),total:items.length,seen:new Set(),done:new Set(),firstOk:0,firstMiss:[],cur:null,drill:!!ids,done_:false};
+  next();
+}
+function next(){
+  if(!run.queue.length){run.done_=true;renderEnd();return;}
+  const id=run.queue[0];run.cur={id,answered:false,result:null,pick:null};
+  renderQ();
+}
+function settle(){
+  const c=run.cur,first=!run.seen.has(c.id);run.seen.add(c.id);
+  if(c.result){run.queue.shift();run.done.add(c.id);if(first){run.firstOk++;}if(run.drill||first)misses.delete(c.id);}
+  else{run.queue.shift();if(first){run.firstMiss.push(c.id);misses.add(c.id);}run.queue.splice(Math.min(3,run.queue.length),0,c.id);}
+  saveMiss();next();
+}
+function renderQ(){
+  try{window.scrollTo(0,0);}catch(x){}
+  const c=run.cur,x=byId[c.id],v=$("view");v.replaceChildren();
+  const card=el("div","card");
+  const top=el("div","top");top.appendChild(el("span",null,"Question "+(run.done.size+1>run.total?run.total:run.done.size+1)+" of "+run.total));top.appendChild(el("span",null,run.firstOk+" right first try"));card.appendChild(top);
+  const bar=el("div","bar");const bi=el("i");bi.style.width=(run.done.size/run.total*100)+"%";bar.appendChild(bi);card.appendChild(bar);
+  card.appendChild(el("div","ref",x.type==="fib"?"Lesson "+x.l+". Based on "+x.ref:"Lesson "+x.l+". True or false"));
+  const q=el("div","q");
+  if(x.type==="fib"){x.text.split("____").forEach((p,i,a)=>{q.appendChild(document.createTextNode(p));if(i<a.length-1)q.appendChild(el("span","blank","      "));});}
+  else q.textContent=x.text;
+  card.appendChild(q);
+  const body=el("div","opts");card.appendChild(body);
+  const fb=el("div");card.appendChild(fb);
+  v.appendChild(card);
+  if(x.type==="tf"){
+    [["True",true],["False",false]].forEach(([t,val])=>{const b=el("button","opt",t);b.onclick=()=>{if(c.answered)return;c.answered=true;c.result=(val===x.val);[...body.children].forEach(o=>{o.disabled=true;});b.classList.add(c.result?"ok":"bad");if(!c.result)[...body.children].forEach(o=>{if((o.textContent==="True")===x.val)o.classList.add("ok");});feedback(fb,x);};body.appendChild(b);});
+  }else if(choices){
+    const others=[...new Set(FIB.filter(f=>f[0]===x.l&&f[3][0]!==x.ans[0]).map(f=>f[3][0]))];
+    const opts=shuffle([x.ans[0]].concat(shuffle(others).slice(0,2)));
+    opts.forEach(t=>{const b=el("button","opt",t);b.onclick=()=>{if(c.answered)return;c.answered=true;c.result=x.ans.indexOf(norm(t))>=0;[...body.children].forEach(o=>{o.disabled=true;if(x.ans.indexOf(norm(o.textContent))>=0)o.classList.add("ok");});if(!c.result)b.classList.add("bad");feedback(fb,x);};body.appendChild(b);});
+  }else{
+    const inp=document.createElement("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="none";inp.spellcheck=false;inp.setAttribute("aria-label","Your answer");inp.placeholder="Type the missing word";
+    const go=el("button","btn","Check");
+    const submit=()=>{if(c.answered)return;c.answered=true;inp.disabled=true;go.hidden=true;c.pick=inp.value;c.result=x.ans.indexOf(norm(inp.value))>=0;feedback(fb,x);};
+    go.onclick=submit;inp.onkeydown=e=>{if(e.key==="Enter")submit();};
+    body.appendChild(inp);body.appendChild(go);setTimeout(()=>{try{inp.focus();}catch(e){}},50);
+  }
+}
+function feedback(fb,x){
+  const c=run.cur;fb.replaceChildren();fb.className="fb "+(c.result?"ok":"bad");
+  fb.appendChild(el("b","v",c.result?"Correct":"Not quite"));
+  if(x.type==="fib"){
+    const full=x.text.replace("____",x.ans[0]);
+    if(!c.result)fb.appendChild(el("p",null,"Correct answer: "+x.ans[0]+(c.pick?"   (you typed: "+c.pick+")":"")));
+    fb.appendChild(el("p","mute",full+" ("+x.ref+")"));
+  }else{
+    fb.appendChild(el("p",null,"The statement is "+(x.val?"true":"false")+"."));
+    fb.appendChild(el("p","mute",x.why+" ("+x.ref+")"));
+  }
+  const row=el("div","row");
+  if(!c.result&&x.type==="fib"&&!choices){const o=el("button","btn alt","Count mine as correct (spelling)");o.onclick=()=>{c.result=true;feedback(fb,x);};row.appendChild(o);}
+  const n=el("button","btn",c.result?"Next":"Next, I will see it again");n.onclick=settle;row.appendChild(n);
+  fb.appendChild(row);
+  setTimeout(()=>{try{fb.scrollIntoView({block:"nearest"});}catch(x){}},40);
+  setTimeout(()=>{try{n.focus();}catch(e){}},30);
+}
+function renderEnd(){
+  const v=$("view");v.replaceChildren();const card=el("div","card");
+  const pct=Math.round(run.firstOk/run.total*100);
+  card.appendChild(el("div","tag","First try score"));
+  card.appendChild(el("div","score",run.firstOk+" / "+run.total));
+  card.appendChild(el("p","mute",pct+"%. Everything you missed came back until you got it."));
+  if(run.firstMiss.length){card.appendChild(el("h2",null,"Review these"));
+    run.firstMiss.forEach(id=>{const x=byId[id],d=el("div","miss");
+      d.appendChild(el("p",null,x.type==="fib"?x.text.replace("____","["+x.ans[0]+"]"):x.text+" (" +(x.val?"True":"False")+")"));
+      d.appendChild(el("p","tag",x.ref));card.appendChild(d);});}
+  const row=el("div","row");
+  const a=el("button","btn","Go again");a.onclick=()=>start();row.appendChild(a);
+  if(misses.size){const m=el("button","btn alt","Drill my misses ("+misses.size+")");m.onclick=()=>{mode="all";start([...misses]);mode=LS.get("mini15-mode")||"fib";};row.appendChild(m);}
+  card.appendChild(row);v.appendChild(card);
+}
+drawChrome();start();
+
+/* =================== PLAY TOGETHER =================== */
+const BROKER="wss://broker.hivemq.com:8884/mqtt",NS="mq15felix1/";
+const G=$("game");
+let net=null;
+function connectNet(){
+  if(net)return net.ready;
+  let resolveFn,rejectFn;
+  const ready=new Promise((a,b)=>{resolveFn=a;rejectFn=b;});
+  net={ready,handlers:[],client:null};
+  if(!window.mqtt){net=null;return Promise.reject(new Error("The game library did not load. Check your internet and reload the page."));}
+  const client=mqtt.connect(BROKER,{clean:true,connectTimeout:8000,reconnectPeriod:2000,clientId:"mq15_"+Math.random().toString(16).slice(2)});
+  net.client=client;
+  let done=false;
+  const to=setTimeout(()=>{if(!done){done=true;try{client.end(true);}catch(e){}net=null;rejectFn(new Error("Could not reach the game server. Try again, or switch between Wi-Fi and mobile data."));}},10000);
+  client.on("connect",()=>{if(!done){done=true;clearTimeout(to);resolveFn(true);}});
+  client.on("error",()=>{});
+  client.on("message",(t,m)=>{let d=null;const s=m.toString();if(s){try{d=JSON.parse(s);}catch(e){}}net&&net.handlers.slice().forEach(h=>h(t,d));});
+  return ready;
+}
+const netSub=t=>{try{net.client.subscribe(t,{qos:1});}catch(e){}};
+const netPub=(t,d)=>{try{net.client.publish(t,d==null?"":JSON.stringify(d),{retain:true,qos:1});}catch(e){}};
+const netOn=h=>{net.handlers.push(h);return()=>{const i=net.handlers.indexOf(h);if(i>=0)net.handlers.splice(i,1);};};
+
+const rid=n=>{const c="abcdefghijkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;};
+const LETTERS="ABCDEFGHJKMNPQRSTUVWXYZ";
+const newCode=()=>{let s="";for(let i=0;i<4;i++)s+=LETTERS[Math.floor(Math.random()*LETTERS.length)];return s;};
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function fld(label,input){const d=mk("div","fld");d.appendChild(mk("label",null,label));d.appendChild(input);return d;}
+function sel(opts,val){const s=document.createElement("select");opts.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;if(String(v)===String(val))o.selected=true;s.appendChild(o);});return s;}
+
+/* ----- deck building (host only) ----- */
+function shuf(a){return shuffle(a);}
+function makeMCQ(f){
+  const l=f[0],ans=f[3][0],acc=f[3];
+  let pool=[...new Set(FIB.filter(x=>x[0]===l).map(x=>x[3][0]))].filter(w=>acc.indexOf(norm(w))<0&&norm(w)!==norm(ans));
+  if(pool.length<3)pool=[...new Set(FIB.map(x=>x[3][0]))].filter(w=>acc.indexOf(norm(w))<0&&norm(w)!==norm(ans));
+  pool=shuf(pool).slice(0,10).sort((a,b)=>Math.abs(a.length-ans.length)-Math.abs(b.length-ans.length)).slice(0,3);
+  const opts=shuf([ans].concat(pool));
+  return{type:"mcq",text:f[2],opts,correct:opts.indexOf(ans),ref:f[1],lesson:l,full:f[2].replace("____",ans)};
+}
+function makeFIB(f){return{type:"fib",text:f[2],accept:f[3],show:f[3][0],ref:f[1],lesson:f[0],full:f[2].replace("____",f[3][0])};}
+function makeTF(t){return{type:"tf",text:t[1],correct:t[2],ref:t[3],lesson:t[0],why:t[4]};}
+function buildDeck(range,n){
+  const inR=l=>range==="all"||(range==="1-8"?l<=8:l>=9);
+  const fibs=shuf(FIB.filter(f=>inR(f[0]))),tfs=shuf(TF.filter(t=>inR(t[0])));
+  const nm=Math.round(n*.4),nf=Math.round(n*.3),nt=n-nm-nf;
+  const deck=[];
+  fibs.slice(0,nm).forEach(f=>deck.push(makeMCQ(f)));
+  fibs.slice(nm,nm+nf).forEach(f=>deck.push(makeFIB(f)));
+  tfs.slice(0,nt).forEach(t=>deck.push(makeTF(t)));
+  return shuf(deck);
+}
+const pubQ=q=>({type:q.type,text:q.text,opts:q.opts||null,ref:q.ref,lesson:q.lesson});
+function answerText(q){return q.type==="mcq"?q.opts[q.correct]:q.type==="fib"?q.show:(q.correct?"True":"False");}
+function judge(q,ans){
+  if(ans==null)return false;
+  if(q.type==="mcq")return ans===q.correct;
+  if(q.type==="tf")return ans===q.correct;
+  return q.accept.indexOf(norm(ans))>=0;
+}
+
+/* ----- shared UI bits ----- */
+function lbBlock(lb,meId,max){
+  const box=mk("div","lb");
+  lb.slice(0,max||8).forEach((p,i)=>{const r=mk("div",p.id===meId?"me":"");r.appendChild(mk("span",null,(i+1)+". "+p.name));r.appendChild(mk("span",null,String(p.score)));box.appendChild(r);});
+  return box;
+}
+function qBlock(q,card){
+  card.appendChild(mk("div","ref","Lesson "+q.lesson+(q.type==="fib"||q.type==="mcq"?". Fill the blank":". True or false")+(q.ref&&q.type!=="tf"?" ("+q.ref+")":"")));
+  const t=mk("div","q");
+  if(q.type==="tf"){t.textContent=q.text;}
+  else q.text.split("____").forEach((p,i,a)=>{t.appendChild(document.createTextNode(p));if(i<a.length-1)t.appendChild(mk("span","blank","\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0"));});
+  card.appendChild(t);
+}
+
+/* ----- home ----- */
+let H=null,P=null,unsub=null,tick=null;
+function stopAll(){if(unsub){unsub();unsub=null;}if(tick){clearInterval(tick);tick=null;}H=null;P=null;}
+function renderHome(prefill,err){
+  stopAll();clear(G);
+  const join=mk("div","card");
+  join.appendChild(mk("h2",null,"Join a game"));
+  join.appendChild(mk("p","note","Get the 4 letter code from whoever is hosting."));
+  const ci=document.createElement("input");ci.className="codein";ci.maxLength=4;ci.placeholder="CODE";ci.autocapitalize="characters";ci.autocomplete="off";ci.value=prefill||"";
+  const ni=document.createElement("input");ni.type="text";ni.maxLength=16;ni.placeholder="Your name";ni.autocomplete="off";
+  try{ni.value=LS.get("mq15-name")||"";}catch(e){}
+  const msg=mk("div","err",err||"");
+  const jb=mk("button","btn","Join");
+  jb.onclick=()=>{const code=ci.value.trim().toUpperCase(),name=ni.value.trim();if(code.length!==4){msg.textContent="Enter the 4 letter code.";return;}if(!name){msg.textContent="Enter your name.";return;}LS.set("mq15-name",name);msg.textContent="";jb.disabled=true;jb.textContent="Joining...";joinGame(code,name).catch(e=>{renderHome(code,e.message);});};
+  join.appendChild(fld("Code",ci));join.appendChild(fld("Name",ni));join.appendChild(msg);join.appendChild(jb);
+  G.appendChild(join);
+  const host=mk("div","card");
+  host.appendChild(mk("h2",null,"Host a game"));
+  host.appendChild(mk("p","note","You run the game on one screen. Everyone else plays on their phones."));
+  const sr=sel([["all","All lessons, 1 to 15"],["1-8","Lessons 1 to 8"],["9-15","Lessons 9 to 15"]],"all");
+  const sn=sel([[10,"10 questions"],[15,"15 questions"],[20,"20 questions"],[30,"30 questions"]],15);
+  const st=sel([[15,"15 seconds"],[20,"20 seconds"],[30,"30 seconds"],[45,"45 seconds"]],30);
+  const g2=mk("div","g2");g2.appendChild(fld("Lessons",sr));g2.appendChild(fld("Questions",sn));host.appendChild(g2);host.appendChild(fld("Time per question",st));
+  const hm=mk("div","err");
+  const hb=mk("button","btn alt","Create game");
+  hb.onclick=()=>{hb.disabled=true;hb.textContent="Creating...";hostGame(sr.value,+sn.value,+st.value).catch(e=>{hm.textContent=e.message;hb.disabled=false;hb.textContent="Create game";});};
+  host.appendChild(hm);host.appendChild(hb);
+  G.appendChild(host);
+}
+
+/* ----- host ----- */
+async function hostGame(range,n,dur){
+  await connectNet();
+  let code=null;
+  for(let tries=0;tries<6&&!code;tries++){
+    const c=newCode();netSub(NS+c+"/state");
+    const old=await new Promise(res=>{let got=null;const off=netOn((t,d)=>{if(t===NS+c+"/state")got=d;});setTimeout(()=>{off();res(got);},1300);});
+    if(!old||!old.ts||Date.now()-old.ts>3*3600*1000||old.phase==="end")code=c;
+  }
+  if(!code)throw new Error("Could not make a free code. Try again.");
+  stopAll();
+  H={gid:rid(8),code,deck:buildDeck(range,n),dur,players:{},answers:{},phase:"lobby",qi:-1,startAt:0,reveal:null};
+  netSub(NS+code+"/p/+");
+  unsub=netOn((t,d)=>{
+    if(!H||t.indexOf(NS+code+"/p/")!==0||!d||d.gid!==H.gid)return;
+    const pid=t.slice((NS+code+"/p/").length);
+    if(d.join){if(!H.players[pid]){H.players[pid]={name:String(d.name||"Player").slice(0,16),score:0};hostPublish();hostRender();}}
+    else if(H.phase==="q"&&d.qi===H.qi&&H.players[pid]&&!H.answers[pid]&&d.ans!==undefined){H.answers[pid]={ans:d.ans,at:Date.now()};hostRender();if(Object.keys(H.answers).length>=Object.keys(H.players).length)hostReveal();}
+  });
+  hostPublish();hostRender();
+}
+function hostLb(){return Object.keys(H.players).map(id=>({id,name:H.players[id].name,score:H.players[id].score})).sort((a,b)=>b.score-a.score);}
+function hostPublish(){
+  const s={gid:H.gid,ts:Date.now(),phase:H.phase,qi:H.qi,total:H.deck.length,dur:H.dur,players:hostLb().map(p=>p.name),lb:hostLb()};
+  if(H.phase==="q"){s.q=pubQ(H.deck[H.qi]);s.rem=Math.max(0,H.dur*1000-(Date.now()-H.startAt));}
+  if(H.phase==="reveal"){s.q=pubQ(H.deck[H.qi]);s.reveal=H.reveal;}
+  netPub(NS+H.code+"/state",s);
+}
+function hostStart(){H.phase="lobby";hostNext();}
+function hostNext(){
+  H.qi++;
+  if(H.qi>=H.deck.length){H.phase="end";hostPublish();if(tick){clearInterval(tick);tick=null;}hostRender();return;}
+  H.phase="q";H.answers={};H.startAt=Date.now();
+  hostPublish();hostRender();
+  if(tick)clearInterval(tick);
+  tick=setInterval(()=>{if(!H||H.phase!=="q"){clearInterval(tick);tick=null;return;}if(Date.now()-H.startAt>=H.dur*1000)hostReveal();else hostTimer();},250);
+}
+function hostReveal(){
+  if(!H||H.phase!=="q")return;
+  if(tick){clearInterval(tick);tick=null;}
+  const q=H.deck[H.qi],res={};let right=0,wrong=0,none=0;
+  Object.keys(H.players).forEach(id=>{
+    const a=H.answers[id];
+    if(!a){res[id]={ok:false,pts:0,none:true};none++;return;}
+    const ok=judge(q,a.ans);
+    const f=Math.max(0,1-(a.at-H.startAt)/(H.dur*1000));
+    const pts=ok?Math.round(500+500*f):0;
+    H.players[id].score+=pts;res[id]={ok,pts};ok?right++:wrong++;
+  });
+  H.phase="reveal";
+  H.reveal={answer:answerText(q),full:q.full||null,why:q.why||null,ref:q.ref,res,right,wrong,none,last:H.qi>=H.deck.length-1};
+  hostPublish();hostRender();
+}
+function hostTimer(){const e=$("htimer");if(e)e.textContent=Math.max(0,Math.ceil((H.dur*1000-(Date.now()-H.startAt))/1000))+"s";}
+function hostRender(){
+  if(!H)return;
+  clear(G);
+  const card=mk("div","card");
+  const url=location.origin+location.pathname+"?join="+H.code;
+  if(H.phase==="lobby"){
+    card.appendChild(mk("div","tag","Join at this page with the code"));
+    card.appendChild(mk("div","code",H.code));
+    card.appendChild(mk("p","note","Send this link to your classmates. No login needed:"));
+    card.appendChild(mk("div","sharebox",url));
+    const cp=mk("button","btn alt","Copy link");cp.onclick=()=>{try{navigator.clipboard.writeText(url);cp.textContent="Copied";}catch(e){cp.textContent="Copy it by hand";}};card.appendChild(cp);
+    const names=Object.keys(H.players).map(id=>H.players[id].name);
+    card.appendChild(mk("div","tag",names.length+" joined"));
+    const pl=mk("div","plist");names.forEach(n=>pl.appendChild(mk("span","pill",n)));card.appendChild(pl);
+    const sb=mk("button","btn","Start game");sb.disabled=!names.length;sb.onclick=hostStart;card.appendChild(sb);
+    const cb=mk("button","btn alt","Cancel");cb.onclick=()=>{netPub(NS+H.code+"/state",{gid:H.gid,ts:Date.now(),phase:"end",lb:[]});renderHome();};card.appendChild(cb);
+  }else if(H.phase==="q"){
+    const q=H.deck[H.qi];
+    const top=mk("div","top");top.appendChild(mk("span",null,"Question "+(H.qi+1)+" of "+H.deck.length));const tm=mk("span","timer","");tm.id="htimer";top.appendChild(tm);card.appendChild(top);
+    qBlock(q,card);
+    if(q.type==="mcq"){const o=mk("div","opts");q.opts.forEach((t,i)=>{const b=mk("div","opt");b.textContent="ABCD"[i]+".  "+t;o.appendChild(b);});card.appendChild(o);}
+    if(q.type==="tf")card.appendChild(mk("p","note","True or false?"));
+    if(q.type==="fib")card.appendChild(mk("p","note","Players type the missing word."));
+    card.appendChild(mk("div","tag",Object.keys(H.answers).length+" of "+Object.keys(H.players).length+" answered"));
+    const eb=mk("button","btn alt","Show answer now");eb.onclick=hostReveal;card.appendChild(eb);
+  }else if(H.phase==="reveal"){
+    const q=H.deck[H.qi],r=H.reveal;
+    card.appendChild(mk("div","tag","Answer"));
+    card.appendChild(mk("div","big",r.answer));
+    if(r.full)card.appendChild(mk("p","note",r.full+" ("+r.ref+")"));
+    if(r.why)card.appendChild(mk("p","note",r.why+" ("+r.ref+")"));
+    card.appendChild(mk("p",null,r.right+" right, "+r.wrong+" wrong, "+r.none+" no answer"));
+    card.appendChild(mk("div","tag","Leaderboard"));
+    card.appendChild(lbBlock(hostLb(),null,8));
+    const nb=mk("button","btn",r.last?"Final results":"Next question");nb.onclick=hostNext;card.appendChild(nb);
+  }else{
+    card.appendChild(mk("h2",null,"Final results"));
+    card.appendChild(lbBlock(hostLb(),null,30));
+    const nb=mk("button","btn","Back to start");nb.onclick=()=>renderHome();card.appendChild(nb);
+  }
+  G.appendChild(card);
+  if(H.phase==="q")hostTimer();
+}
+
+/* ----- player ----- */
+async function joinGame(code,name){
+  await connectNet();
+  const stT=NS+code+"/state";netSub(stT);
+  const st=await new Promise(res=>{let got=null;const off=netOn((t,d)=>{if(t===stT&&d)got=d;});setTimeout(()=>{off();res(got);},2200);});
+  if(!st||!st.gid||st.phase==="end"||Date.now()-st.ts>6*3600*1000)throw new Error("No game found with that code. Check the code, or ask the host to create one.");
+  stopAll();
+  let pid=null;try{pid=sessionStorage.getItem("mq15-pid-"+code);}catch(e){}
+  if(!pid){pid=rid(6);try{sessionStorage.setItem("mq15-pid-"+code,pid);}catch(e){}}
+  P={code,name,pid,gid:st.gid,S:st,mine:null,endAt:0,qi:-1};
+  if(st.phase==="q"){P.qi=st.qi;P.endAt=Date.now()+(st.rem||0);}
+  const pT=NS+code+"/p/"+pid;
+  netPub(pT,{gid:P.gid,join:true,name});
+  unsub=netOn((t,d)=>{
+    if(t!==stT||!d||!P)return;
+    if(d.gid!==P.gid){return;}
+    const prevQ=P.S.qi,prevPh=P.S.phase;
+    P.S=d;
+    if(d.phase==="q"&&(d.qi!==P.qi)){P.qi=d.qi;P.mine=null;P.endAt=Date.now()+(d.rem||0);}
+    playerRender();
+  });
+  tick=setInterval(()=>{if(P&&P.S.phase==="q"){const e=$("ptimer");if(e)e.textContent=Math.max(0,Math.ceil((P.endAt-Date.now())/1000))+"s";}},300);
+  playerRender();
+}
+function sendAnswer(ans){
+  if(!P||P.mine!==null||P.S.phase!=="q")return;
+  P.mine={ans};
+  netPub(NS+P.code+"/p/"+P.pid,{gid:P.gid,name:P.name,qi:P.S.qi,ans});
+  playerRender();
+}
+function playerRender(){
+  if(!P)return;
+  const S=P.S;clear(G);
+  const card=mk("div","card");
+  const me=(S.lb||[]).findIndex(p=>p.id===P.pid);
+  if(S.phase==="lobby"){
+    card.appendChild(mk("div","tag","You are in, "+P.name));
+    card.appendChild(mk("h2",null,"Waiting for the host to start"));
+    card.appendChild(mk("div","code",P.code));
+    const pl=mk("div","plist");(S.players||[]).forEach(n=>pl.appendChild(mk("span","pill",n)));card.appendChild(pl);
+  }else if(S.phase==="q"){
+    const q=S.q;
+    const top=mk("div","top");top.appendChild(mk("span",null,"Question "+(S.qi+1)+" of "+S.total));const tm=mk("span","timer","");tm.id="ptimer";top.appendChild(tm);card.appendChild(top);
+    qBlock(q,card);
+    const locked=P.mine!==null;
+    if(q.type==="mcq"||q.type==="tf"){
+      const labels=q.type==="tf"?["True","False"]:q.opts;
+      const o=mk("div","opts");
+      labels.forEach((t,i)=>{
+        const b=mk("button","gopt");b.appendChild(mk("b",null,q.type==="tf"?(i?"F":"T"):"ABCD"[i]));b.appendChild(document.createTextNode(t));
+        if(locked){b.disabled=true;if(P.mine.ans===(q.type==="tf"?i===0:i))b.classList.add("pick");}
+        b.onclick=()=>sendAnswer(q.type==="tf"?i===0:i);o.appendChild(b);});
+      card.appendChild(o);
+    }else{
+      const inp=document.createElement("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="none";inp.spellcheck=false;inp.placeholder="Type the missing word";inp.style.cssText="border:1px solid var(--ink);background:var(--paper);padding:10px 12px;min-height:50px;width:100%;font-size:1.15rem";
+      const go=mk("button","btn","Lock in answer");
+      if(locked){inp.value=String(P.mine.ans);inp.disabled=true;go.hidden=true;}
+      const submit=()=>{const v=inp.value.trim();if(v)sendAnswer(v);};
+      go.onclick=submit;inp.onkeydown=e=>{if(e.key==="Enter")submit();};
+      card.appendChild(inp);card.appendChild(go);
+      if(!locked)setTimeout(()=>{try{inp.focus();}catch(e){}},50);
+    }
+    if(locked)card.appendChild(mk("p","note","Answer locked in. Waiting for the others."));
+  }else if(S.phase==="reveal"){
+    const r=S.reveal,mineR=r.res&&r.res[P.pid];
+    const ok=mineR&&mineR.ok;
+    const fb=mk("div","fb "+(ok?"ok":"bad"));
+    fb.appendChild(mk("b","v",mineR&&mineR.none?"Too slow":ok?"Correct":"Not quite"));
+    fb.appendChild(mk("p",null,ok?"+"+mineR.pts+" points":"The answer was: "+r.answer));
+    if(r.full)fb.appendChild(mk("p","note",r.full+" ("+r.ref+")"));
+    if(r.why)fb.appendChild(mk("p","note",r.why+" ("+r.ref+")"));
+    card.appendChild(fb);
+    card.appendChild(mk("div","tag","You are "+(me>=0?"#"+(me+1)+" of "+S.lb.length:"on the board")+(me>=0?" with "+S.lb[me].score+" points":"")));
+    card.appendChild(lbBlock(S.lb||[],P.pid,5));
+    card.appendChild(mk("p","note",r.last?"That was the last question. Waiting for the final results.":"Waiting for the host to continue."));
+  }else{
+    card.appendChild(mk("h2",null,me>=0?"You finished #"+(me+1)+" of "+S.lb.length:"Game over"));
+    card.appendChild(lbBlock(S.lb||[],P.pid,30));
+    const nb=mk("button","btn","Back to start");nb.onclick=()=>renderHome();card.appendChild(nb);
+  }
+  G.appendChild(card);
+}
+
+/* ----- nav ----- */
+function showTab(which){
+  $("study").hidden=which!=="study";$("play").hidden=which!=="play";
+  $("navStudy").setAttribute("aria-pressed",which==="study");$("navPlay").setAttribute("aria-pressed",which==="play");
+  if(which==="play"&&!H&&!P&&!G.firstChild)renderHome();
+}
+$("navStudy").onclick=()=>showTab("study");
+$("navPlay").onclick=()=>showTab("play");
+(function(){
+  let j=null;try{j=new URLSearchParams(location.search).get("join");}catch(e){}
+  if(j){showTab("play");renderHome(String(j).toUpperCase().slice(0,4));}
+})();
+</script>
+</body>
+</html>
