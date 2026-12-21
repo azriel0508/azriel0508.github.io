@@ -550,8 +550,15 @@ function makeTF(t){return{type:"tf",text:t[1],correct:t[2],ref:t[3],lesson:t[0],
 function buildDeck(range,n){
   const inR=l=>range==="all"||(range==="1-8"?l<=8:l>=9);
   const fibs=shuf(FIB.filter(f=>inR(f[0]))),tfs=shuf(TF.filter(t=>inR(t[0])));
-  const nm=Math.round(n*.4),nf=Math.round(n*.3),nt=n-nm-nf;
   const deck=[];
+  if(n==="all"){
+    const nm=Math.round(fibs.length*.58);
+    fibs.slice(0,nm).forEach(f=>deck.push(makeMCQ(f)));
+    fibs.slice(nm).forEach(f=>deck.push(makeFIB(f)));
+    tfs.forEach(t=>deck.push(makeTF(t)));
+    return shuf(deck);
+  }
+  const nm=Math.round(n*.4),nf=Math.round(n*.3),nt=n-nm-nf;
   fibs.slice(0,nm).forEach(f=>deck.push(makeMCQ(f)));
   fibs.slice(nm,nm+nf).forEach(f=>deck.push(makeFIB(f)));
   tfs.slice(0,nt).forEach(t=>deck.push(makeTF(t)));
@@ -600,14 +607,14 @@ function renderHome(prefill,err){
   host.appendChild(mk("h2",null,"Host a game"));
   host.appendChild(mk("p","note","You run the game on one screen. Everyone else plays on their phones."));
   const sr=sel([["all","All lessons, 1 to 15"],["1-8","Lessons 1 to 8"],["9-15","Lessons 9 to 15"]],"all");
-  const sn=sel([[10,"10 questions"],[15,"15 questions"],[20,"20 questions"],[30,"30 questions"]],15);
-  const st=sel([[15,"15 seconds"],[20,"20 seconds"],[30,"30 seconds"],[45,"45 seconds"]],30);
+  const sn=sel([["all","All questions"],[10,"10 questions"],[15,"15 questions"],[20,"20 questions"],[30,"30 questions"]],"all");
+  const st=sel([[10,"10 seconds"],[15,"15 seconds"],[20,"20 seconds"],[30,"30 seconds"],[45,"45 seconds"]],20);
   const g2=mk("div","g2");g2.appendChild(fld("Lessons",sr));g2.appendChild(fld("Questions",sn));host.appendChild(g2);host.appendChild(fld("Time per question",st));
   const hn=document.createElement("input");hn.type="text";hn.maxLength=16;hn.placeholder="Your name";hn.autocomplete="off";try{hn.value=LS.get("mq15-name")||"";}catch(e){}
   host.appendChild(fld("Play too? Your name (leave empty to only host)",hn));
   const hm=mk("div","err");
   const hb=mk("button","btn alt","Create game");
-  hb.onclick=()=>{hb.disabled=true;hb.textContent="Creating...";if(hn.value.trim())LS.set("mq15-name",hn.value.trim());hostGame(sr.value,+sn.value,+st.value,hn.value.trim()).catch(e=>{hm.textContent=e.message;hb.disabled=false;hb.textContent="Create game";});};
+  hb.onclick=()=>{hb.disabled=true;hb.textContent="Creating...";if(hn.value.trim())LS.set("mq15-name",hn.value.trim());hostGame(sr.value,sn.value==="all"?"all":+sn.value,+st.value,hn.value.trim()).catch(e=>{hm.textContent=e.message;hb.disabled=false;hb.textContent="Create game";});};
   host.appendChild(hm);host.appendChild(hb);
   G.appendChild(host);
 }
@@ -651,6 +658,7 @@ function hostNext(){
   if(tick)clearInterval(tick);
   tick=setInterval(()=>{if(!H||H.phase!=="q"){clearInterval(tick);tick=null;return;}if(Date.now()-H.startAt>=H.dur*1000)hostReveal();else hostTimer();},250);
 }
+function hostEnd(){if(!H)return;if(tick){clearInterval(tick);tick=null;}H.phase="end";hostPublish();hostRender();}
 function hostReveal(){
   if(!H||H.phase!=="q")return;
   if(tick){clearInterval(tick);tick=null;}
@@ -681,7 +689,7 @@ function hostRender(){
     card.appendChild(mk("div","sharebox",url));
     const cp=mk("button","btn alt","Copy link");cp.onclick=()=>{try{navigator.clipboard.writeText(url);cp.textContent="Copied";}catch(e){cp.textContent="Copy it by hand";}};card.appendChild(cp);
     const names=Object.keys(H.players).map(id=>H.players[id].name);
-    card.appendChild(mk("div","tag",names.length+" joined"));
+    card.appendChild(mk("div","tag",H.deck.length+" questions ready. "+names.length+" joined"));
     const pl=mk("div","plist");names.forEach(n=>pl.appendChild(mk("span","pill",n)));card.appendChild(pl);
     const sb=mk("button","btn","Start game");sb.disabled=!names.length;sb.onclick=hostStart;card.appendChild(sb);
     const cb=mk("button","btn alt","Cancel");cb.onclick=()=>{netPub(NS+H.code+"/state",{gid:H.gid,ts:Date.now(),phase:"end",lb:[]});renderHome();};card.appendChild(cb);
@@ -702,6 +710,7 @@ function hostRender(){
     }
     card.appendChild(mk("div","tag",Object.keys(H.answers).length+" of "+Object.keys(H.players).length+" answered"));
     const eb=mk("button","btn alt","Show answer now");eb.onclick=hostReveal;card.appendChild(eb);
+    const xe=mk("button","btn alt","End game and show results");xe.onclick=hostEnd;card.appendChild(xe);
   }else if(H.phase==="reveal"){
     const q=H.deck[H.qi],r=H.reveal;
     if(H.me&&r.res.host){const mr=r.res.host;const fb=mk("div","fb "+(mr.ok?"ok":"bad"));fb.appendChild(mk("b","v",mr.none?"Too slow":mr.ok?"You got it":"Not quite"));fb.appendChild(mk("p",null,mr.ok?"+"+mr.pts+" points":"You scored 0 this round"));card.appendChild(fb);}
@@ -713,6 +722,7 @@ function hostRender(){
     card.appendChild(mk("div","tag","Leaderboard"));
     card.appendChild(lbBlock(hostLb(),H.me||null,8));
     const nb=mk("button","btn",r.last?"Final results":"Next question");nb.onclick=hostNext;card.appendChild(nb);
+    if(!r.last){const xe=mk("button","btn alt","End game and show results");xe.onclick=hostEnd;card.appendChild(xe);}
   }else{
     card.appendChild(mk("h2",null,"Final results"));
     card.appendChild(lbBlock(hostLb(),H.me||null,30));
